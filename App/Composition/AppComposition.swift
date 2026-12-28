@@ -22,23 +22,27 @@ final class DebugRuntimeState: ObservableObject {
 
 @MainActor
 final class AppRuntime: ObservableObject {
-    @Published private(set) var snapshot: DockSnapshot = .empty
+    let windowTitleSnapshots = WindowTitleSnapshotUpdates()
+    var snapshot: DockSnapshot { windowTitleSnapshots.snapshot }
     @Published private(set) var hasRequiredPermissions: Bool = false
     let debugState: DebugRuntimeState
     /// 乐观状态 overlay（见 OptimisticWindowState 注释）。UI 渲染与 toggle 规划
     /// 优先读这里；快照兑现预测或超时（静默回弹）后清除。
-    @Published private(set) var optimisticStatesByWindowID: [String: OptimisticWindowState] = [:]
+    @Published private(set) var optimisticStatesByWindowID: [String: OptimisticWindowState] = [:] {
+        didSet { noteStripInputsChanged() }
+    }
     /// 标签跟随抑制（`WindowTitleSettle`）：卡 id → 冻结期间该显示的标题。只覆盖投影层的**标签**，
     /// `StripItem.title`、气泡与菜单仍是清单里的原始标题。
-    @Published private(set) var heldLabelTitlesByChipID: [String: String] = [:]
-    private var titleSettle = WindowTitleSettle()
+    var heldLabelTitlesByChipID: [String: String] { windowTitleSnapshots.heldTitles }
     private var titleSettleTimer: Timer?
     private let titleSettleEnabled = DebugSwitch.titleSettle.isEnabled(in: ProcessInfo.processInfo.environment)
     /// 「在运行但没窗口」图标的显式住址（多屏 ④：bundleID → display UUID，会话内、不持久化）。
     /// 由跨屏拖动写入；**不放进窗口清单**——清单里可能根本没有这个 app 的条目（零座位的保留应用走
     /// 占位显示），写进清单就落空、卡回主屏（owner 2026-09-02 第四轮）。这个 app 一有真窗口就清掉，
     /// 之后由清单里「窗口最后所在的屏」接管。投影层：显式住址 > 清单里的最后所在屏 > 主屏。
-    @Published private(set) var noWindowHomeByBundle: [String: String] = [:]
+    @Published private(set) var noWindowHomeByBundle: [String: String] = [:] {
+        didSet { noteStripInputsChanged() }
+    }
     private static let displayTraceEnabled = DebugSwitch.displayTrace.isEnabled(in: ProcessInfo.processInfo.environment)
     private let displayTraceLogger = Logger(subsystem: "com.caye.macosdockcc.v2", category: "display-trace")
     /// The window gate: an app launched from the drawer is held here until it has a real window.
@@ -47,7 +51,19 @@ final class AppRuntime: ObservableObject {
     /// window; `.accessory` menu-bar apps (Tailscale and the like) pass once the process has finished
     /// launching and its policy is stable. Cleared on a real window, a confirmed windowless app, a
     /// failed launch, or a 20s timeout.
-    @Published private(set) var launchingBundleIDs: Set<String> = []
+    @Published private(set) var launchingBundleIDs: Set<String> = [] {
+        didSet { noteStripInputsChanged() }
+    }
+
+    /// Fires synchronously **after** anything a taskbar reads from the runtime changed: the
+    /// presented snapshot (not a title-settle-suppressed one), held titles, optimistic states,
+    /// no-window homes, launching ids. Taskbars do not observe `AppRuntime`; `StripRefreshHub`
+    /// listens here and invalidates only the screens whose inputs moved. A new runtime state that
+    /// `DockStripView` reads must call `noteStripInputsChanged()` and enter `StripRefreshKey`,
+    /// or the bar renders it stale.
+    let stripInputsDidChange = PassthroughSubject<Void, Never>()
+    private var stripInputsBatchDepth = 0
+    private var stripInputsChangedInBatch = false
 
     private struct LaunchProcessIdentity: Equatable {
         let pid: pid_t
@@ -84,11 +100,15 @@ final class AppRuntime: ObservableObject {
     private let tracker: AppTracker
 
     func diagnosticApps() -> [AppEntry] { tracker.diagnosticApps() }
+    func diagnosticInventory() -> (apps: [AppEntry], subscriptions: [pid_t: [CGWindowID: WindowSubscriptionDiagnosticStatus]]) {
+        tracker.diagnosticInventory()
+    }
     var diagnosticAdmissions: [pid_t: DiagnosticAdmissionRecord] { tracker.lastAdmissionVerdictByPID }
     private let displayTableProvider: @MainActor () -> WindowDisplayAttribution.Table
     private let intentPipeline = IntentPipeline(actionPlanning: LifecycleActionPlanner())
     private let actionExecutor = PlatformActionExecutor()
     private let isAccessibilityTrusted: () -> Bool
+    private let messagingBundleIDs: @MainActor () -> [String]
     private var snapshotSubscription: AnyCancellable?
     private var feedbackTimer: Timer?
     private var startedAt: Date?
@@ -113,12 +133,14 @@ final class AppRuntime: ObservableObject {
         displayTableProvider: @escaping @MainActor () -> WindowDisplayAttribution.Table = {
             DisplayIdentity.attributionTable()
         },
-        isAccessibilityTrusted: @escaping () -> Bool = { PermissionService().hasRequiredPermissions() }
+        isAccessibilityTrusted: @escaping () -> Bool = { PermissionService().hasRequiredPermissions() },
+        messagingBundleIDs: @escaping @MainActor () -> [String]
     ) {
         tracker = AppTracker(inventoryLog: inventoryLog, displayTableProvider: displayTableProvider)
         self.displayTableProvider = displayTableProvider
         self.debugState = debugState ?? DebugRuntimeState()
         self.isAccessibilityTrusted = isAccessibilityTrusted
+        self.messagingBundleIDs = messagingBundleIDs
     }
 
     func start() {
@@ -1004,8 +1026,30 @@ final class AppRuntime: ObservableObject {
         String(format: "%.3f", value)
     }
 
+    private func noteStripInputsChanged() {
+        if stripInputsBatchDepth > 0 {
+            stripInputsChangedInBatch = true
+        } else {
+            stripInputsDidChange.send()
+        }
+    }
+
+    /// One snapshot round writes several taskbar inputs; they reach the taskbars as one change.
+    private func batchingStripInputs(_ body: () -> Void) {
+        stripInputsBatchDepth += 1
+        body()
+        stripInputsBatchDepth -= 1
+        guard stripInputsBatchDepth == 0, stripInputsChangedInBatch else { return }
+        stripInputsChangedInBatch = false
+        stripInputsDidChange.send()
+    }
+
     private func handleSnapshotUpdate(_ newSnapshot: DockSnapshot) {
-        if snapshot != newSnapshot { snapshot = newSnapshot }
+        batchingStripInputs { applySnapshotUpdate(newSnapshot) }
+    }
+
+    private func applySnapshotUpdate(_ newSnapshot: DockSnapshot) {
+        reconcileTitleSettle(with: newSnapshot)
         // 显式住址只管「没窗口」的那段：这个 app 一有真窗口就清掉，之后由清单里「窗口最后所在的屏」接管。
         if !noWindowHomeByBundle.isEmpty {
             for record in newSnapshot.windows.values where record.cgWindowID != nil {
@@ -1015,7 +1059,6 @@ final class AppRuntime: ObservableObject {
             }
         }
         reconcileLaunchingStates(with: newSnapshot)
-        reconcileTitleSettle(with: newSnapshot)
         let trusted = isAccessibilityTrusted()
         if hasRequiredPermissions != trusted { hasRequiredPermissions = trusted }
         intentPipeline.reconcile(with: newSnapshot)
@@ -1032,20 +1075,20 @@ final class AppRuntime: ObservableObject {
     }
 
     /// 每轮快照喂一次 `WindowTitleSettle`；有卡被冻结就按它给的最早放开时刻起一枚一次性计时器，
-    /// 到点用当前快照再喂一轮（原始标题没再变就会放开）。只在冻结表真的变了才发布。
+    /// 到点用当前快照再喂一轮（原始标题没再变就会放开）。
     private func reconcileTitleSettle(with newSnapshot: DockSnapshot) {
-        guard titleSettleEnabled else { return }
-        var rawTitles: [String: String] = [:]
-        for item in StripItem.items(from: newSnapshot) where !item.isAppLevelFallback {
-            rawTitles[item.id] = item.title
-        }
         let now = ProcessInfo.processInfo.systemUptime
-        let held = titleSettle.observe(rawTitles: rawTitles, now: now)
-        if held != heldLabelTitlesByChipID { heldLabelTitlesByChipID = held }
+        var presentationChanged = false
+        windowTitleSnapshots.update(newSnapshot, now: now, settleEnabled: titleSettleEnabled,
+                                    messagingBundleIDs: messagingBundleIDs()) {
+            presentationChanged = true
+            objectWillChange.send()
+        }
+        if presentationChanged { noteStripInputsChanged() }
 
         titleSettleTimer?.invalidate()
         titleSettleTimer = nil
-        guard let releaseAt = titleSettle.nextReleaseAt else { return }
+        guard let releaseAt = windowTitleSnapshots.nextReleaseAt else { return }
         let delay = max(0.05, releaseAt - now + 0.05)
         titleSettleTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor [weak self] in

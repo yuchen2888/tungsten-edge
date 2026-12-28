@@ -11,14 +11,14 @@ extension PanelCoordinator {
     // MARK: - Content Width via fittingSize
 
     func subscribeSnapshotWidth() {
-        snapshotWidthSubscription = runtime.$snapshot
+        snapshotWidthSubscription = runtime.windowTitleSnapshots.layoutWindowIDs
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] snapshot in
+            .sink { [weak self] orderedIDs in
                 guard let self else { return }
                 // `receive(on:)` 这一跳已在快照写入之后，`fittingSize` 会把 SwiftUI 按新快照同步布局一遍，
                 // 不必再多推一轮主队列。卡增减（id 集合变了）照旧走窗口动画；只是标签变了、跟随窗开着时
                 // 不起动画——那期间内容宽度逐帧变，面板由 `labelFollowTick` 逐帧跟，这里量到的只是中间值。
-                let ids = Set(snapshot.orderedWindowIDs)
+                let ids = Set(orderedIDs)
                 let idsChanged = self.lastSnapshotWindowIDs != ids
                 self.lastSnapshotWindowIDs = ids
                 if idsChanged {
@@ -136,6 +136,14 @@ extension PanelCoordinator {
                 //（owner 2026-09-02 首轮验收：切档后条长不变，要再点一下窗口才适应）。等这一轮布局跑完再量。
                 DispatchQueue.main.async { [weak self] in self?.relayout(animated: true) }
             }
+        // 多屏勾选变化：存活单元在 ④ 下可能因 fallback 归属变更增减图标，必须等 SwiftUI 重画后重新量宽。
+        multiDisplayExcludedSubscription = settingsStore.$multiDisplayExcludedDisplayUUIDs
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { [weak self] in self?.relayout(animated: true) }
+            }
         // 屏表变了（拔插 / 换主屏）：④ 下渲染集合会变（别的屏的卡落回主屏），同样要重新量宽。
         displayTopologySubscription = displayTopologyStore.$table
             .removeDuplicates()
@@ -169,9 +177,10 @@ extension PanelCoordinator {
                 self?.beginPanelHeightChange()
             }
         labelSizingSubscription = heightResizePresentation.deferredChanges(from:
-            Publishers.Merge(
+            Publishers.Merge3(
                 settingsStore.$windowLabelWidth.removeDuplicates().dropFirst().map { _ in () },
-                settingsStore.$fixedWindowLabelWidth.removeDuplicates().dropFirst().map { _ in () }
+                settingsStore.$automaticWindowLabelWidth.removeDuplicates().dropFirst().map { _ in () },
+                settingsStore.$windowLabelMode.removeDuplicates().dropFirst().map { _ in () }
             ))
             .sink { [weak self] in
                 guard let self else { return }

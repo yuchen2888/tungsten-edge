@@ -1,10 +1,18 @@
 import AppKit
 import Combine
 import SwiftUI
+import UniformTypeIdentifiers
 
 @MainActor
-final class SettingsWindowController: NSObject, NSWindowDelegate {
+final class SettingsWindowController: NSObject, NSWindowDelegate, NSOpenSavePanelDelegate {
+    private enum IconPicker {
+        case choosing(NSOpenPanel, MenuBarIconTiming)
+        case preparing(Task<Void, Never>)
+        case ready(() -> Void)
+    }
+
     private let store: AppSettingsStore
+    private let menuBarIconStore: MenuBarIconStore
     private let coordinator: SettingsCoordinator
     private let licenseStore: LicenseStore
     /// 「通用」页那颗「重新打开新手引导」按钮。闭包注入：引导窗归 `AppDelegate` 开
@@ -12,6 +20,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let onShowWelcomeGuide: () -> Void
     private var window: NSWindow?
     private var hostingView: NSHostingView<SettingsWindowView>?
+    private var iconPicker: IconPicker?
     private var sessionSubscriptions: Set<AnyCancellable> = []
     private var closedFrame: NSRect?
     private var hasPresented = false
@@ -26,12 +35,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     init(
         store: AppSettingsStore,
+        menuBarIconStore: MenuBarIconStore,
         coordinator: SettingsCoordinator,
         licenseStore: LicenseStore,
         collectDiagnostics: @escaping (Bool, @escaping (String) -> Void) -> Void,
         onShowWelcomeGuide: @escaping () -> Void
     ) {
         self.store = store
+        self.menuBarIconStore = menuBarIconStore
         self.coordinator = coordinator
         self.licenseStore = licenseStore
         self.collectDiagnostics = collectDiagnostics
@@ -40,12 +51,16 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     func present() {
         let window = window ?? makeWindow()
+        if hostingView != nil, window.isVisible {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
         let diagnostics = diagnosticsSession ?? DiagnosticsSession()
         diagnosticsSession = diagnostics
         if feedbackDraft.includesDiagnostics, diagnostics.report == nil, !diagnostics.collectionFailed {
             diagnostics.collect(using: collectDiagnostics)
         }
-        if tabState.selected == .diagnostics { diagnostics.loadIssues() }
         if let closedFrame {
             window.setFrame(closedFrame, display: false)
             self.closedFrame = nil
@@ -53,13 +68,18 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         let host = NSHostingView(
             rootView: SettingsWindowView(
                 store: store,
+                menuBarIconStore: menuBarIconStore,
                 coordinator: coordinator,
                 licenseStore: licenseStore,
                 tabState: tabState,
                 feedbackDraft: feedbackDraft,
                 diagnostics: diagnostics,
                 collectDiagnostics: collectDiagnostics,
-                onShowWelcomeGuide: onShowWelcomeGuide
+                onShowWelcomeGuide: onShowWelcomeGuide,
+                iconActions: MenuBarIconSettingsActions(
+                    choose: { [weak self] completion in self?.chooseMenuBarIcon(completion: completion) },
+                    remove: { [weak self] onFailure in self?.confirmRemoveMenuBarIcon(onFailure: onFailure) }
+                )
             )
         )
         window.contentView = host
@@ -69,8 +89,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.toolbar?.selectedItemIdentifier = NSToolbarItem.Identifier(tabState.selected.rawValue)
 
         sessionSubscriptions.removeAll()
-        // 登录项 2026-08-24 起只在状态栏菜单，设置窗口没有会变高矮的登录行了，它那条量高订阅随之删除。
-        // 剩下两条都在「授权」页：激活成功后少掉输入框那一行，留完邮箱后订阅块塌成一行。
+        // 登录项在「通用」页首行：`.requiresApproval` 时下方动态显示「打开登录项设置…」入口，需要重测高度。
+        // 另外两条在「授权」页：激活成功后少掉输入框那一行，留完邮箱后订阅块塌成一行。
         // 少了订阅，内容原地变矮不会重新量高度，只会在窗口里留一片空白。
         licenseStore.$state
             .dropFirst()
@@ -87,12 +107,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             }
             .store(in: &sessionSubscriptions)
 
-        // Expanding the event log on the diagnostics pane grows it in place.
-        diagnostics.$issuesExpanded
+        coordinator.$launchAtLoginState
             .dropFirst()
             .removeDuplicates()
             .sink { [weak self] _ in
-                DispatchQueue.main.async { self?.resizeToFitKeepingTopEdge() }
+                DispatchQueue.main.async {
+                    guard let self, self.tabState.selected == .general else { return }
+                    self.resizeToFitKeepingTopEdge(animated: true)
+                }
             }
             .store(in: &sessionSubscriptions)
 
@@ -107,11 +129,35 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             }
             .store(in: &sessionSubscriptions)
 
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.scheduleIconDelivery()
+                Task { @MainActor [coordinator = self.coordinator] in
+                    _ = await coordinator.refreshLaunchAtLoginState()
+                }
+            }
+            .store(in: &sessionSubscriptions)
+
+        store.$windowLabelMode
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self, self.tabState.selected == .general else { return }
+                    self.resizeToFitKeepingTopEdge(animated: true)
+                }
+            }
+            .store(in: &sessionSubscriptions)
+
         resizeToFitKeepingTopEdge()
         repairPlacement(isFirstPresentation: !hasPresented)
         hasPresented = true
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        Task { @MainActor [coordinator] in
+            _ = await coordinator.refreshLaunchAtLoginState()
+        }
     }
 
     /// 外部收尾入口（权限丢失挂起）。`close()` 会触发 `windowWillClose`，清理走那一条路。
@@ -121,6 +167,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let window, notification.object as? NSWindow === window else { return }
+        cancelIconPicker()
         coordinator.endLayoutEditing()
         closedFrame = window.frame
         diagnosticsSession?.close()
@@ -129,6 +176,126 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.contentView = NSView()
         hostingView = nil
         // tabState 与 feedbackDraft 有意不重置：重开回到同一标签，写了一半的反馈还在。
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        if case let .choosing(panel, timing) = iconPicker, notification.object as? NSWindow === panel {
+            timing.mark("chooser key")
+        } else if notification.object as? NSWindow === window {
+            scheduleIconDelivery()
+        }
+    }
+
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        guard case let .choosing(panel, timing) = iconPicker,
+              notification.object as? NSWindow === panel,
+              panel.occlusionState.contains(.visible) else { return }
+        timing.mark("chooser AppKit visible")
+    }
+
+    private var iconHost: NSWindow? {
+        guard hostingView != nil, let window, window.isVisible,
+              tabState.selected == .advanced,
+              window.attachedSheet == nil else { return nil }
+        return window
+    }
+
+    private func chooseMenuBarIcon(completion: @escaping (Result<MenuBarIconStore.ImportPreview, Error>) -> Void) {
+        guard let host = iconHost, NSApp.isActive, !menuBarIconStore.isBusy else { return }
+        if case let .choosing(panel, _) = iconPicker {
+            panel.makeKeyAndOrderFront(nil)
+            return
+        }
+        guard iconPicker == nil, host.isKeyWindow else { return }
+        let timing = MenuBarIconTiming()
+        timing.mark("choose action")
+        let panel = NSOpenPanel()
+        timing.mark("chooser constructed")
+        panel.delegate = self
+        panel.allowedContentTypes = [.svg, .png]
+        panel.resolvesAliases = false
+        panel.message = String(localized: "Choose a PNG or a static SVG. A plain background works best.")
+        iconPicker = .choosing(panel, timing)
+        timing.mark("chooser begin")
+        panel.begin { [weak self, weak panel] response in
+            guard let panel else { return }
+            self?.completeIconChoice(panel, response: response, completion: completion)
+        }
+        timing.mark("chooser begin returned")
+    }
+
+    private func completeIconChoice(_ panel: NSOpenPanel, response: NSApplication.ModalResponse,
+                                    completion: @escaping (Result<MenuBarIconStore.ImportPreview, Error>) -> Void) {
+        guard case let .choosing(current, _) = iconPicker, current === panel else { return }
+        iconPicker = nil
+        guard let host = iconHost else { return }
+        let url = response == .OK ? panel.url : nil
+        let timing = MenuBarIconTiming()
+        if NSApp.isActive, !NSApp.windows.contains(where: { $0 !== host && $0 !== panel && $0.isKeyWindow }) {
+            host.makeKeyAndOrderFront(nil)
+        }
+        guard let url else { return }
+        timing.mark("file accepted")
+        let task = Task { @MainActor [weak self, menuBarIconStore] in
+            let result: Result<MenuBarIconStore.ImportPreview, Error>
+            do {
+                result = .success(try await menuBarIconStore.prepareImport(from: url, timing: timing))
+            } catch is CancellationError {
+                if !Task.isCancelled { self?.iconPicker = nil }
+                return
+            } catch {
+                result = .failure(error)
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.iconPicker = .ready { completion(result) }
+            self.deliverIconChoice()
+        }
+        iconPicker = .preparing(task)
+    }
+
+    private func scheduleIconDelivery() {
+        guard case .ready = iconPicker else { return }
+        DispatchQueue.main.async { [weak self] in self?.deliverIconChoice() }
+    }
+
+    private func deliverIconChoice() {
+        guard case let .ready(deliver) = iconPicker, NSApp.isActive, iconHost?.isKeyWindow == true else { return }
+        iconPicker = nil
+        deliver()
+    }
+
+    private func cancelIconPicker() {
+        let current = iconPicker
+        iconPicker = nil
+        switch current {
+        case let .choosing(panel, _): panel.cancel(nil)
+        case let .preparing(task): task.cancel()
+        case .ready, nil: break
+        }
+    }
+
+    private func confirmRemoveMenuBarIcon(onFailure: @escaping () -> Void) {
+        guard iconPicker == nil, !menuBarIconStore.isBusy,
+              let host = iconHost, host.isKeyWindow, let hostingView else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Remove Custom Icon?")
+        alert.informativeText = String(localized: "Only the copy saved by Tungsten Edge will be removed. Your original file will not be deleted.")
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: String(localized: "Remove Icon")).hasDestructiveAction = true
+        alert.beginSheetModal(for: host) { [weak self, weak hostingView] response in
+            guard response == .alertSecondButtonReturn else { return }
+            Task { @MainActor in
+                guard let self, let hostingView, self.hostingView === hostingView,
+                      self.iconPicker == nil else { return }
+                do {
+                    try await self.menuBarIconStore.removeCustomIcon()
+                } catch is CancellationError {
+                    return
+                } catch {
+                    if self.hostingView === hostingView { onFailure() }
+                }
+            }
+        }
     }
 
     /// A window losing key keeps its first responder, so a recorder left recording would still
@@ -154,7 +321,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         coordinator.endLayoutEditing()
         // 点已选中的标签早退，不空放一遍高度动画。
         guard tabState.selected != tab else { return }
-        if tab == .diagnostics { diagnosticsSession?.loadIssues() }
+        cancelIconPicker()
         // **先改再量**：量高探针共享这份 tabState，改完它量到的才是新页。
         tabState.selected = tab
         window?.toolbar?.selectedItemIdentifier = NSToolbarItem.Identifier(tab.rawValue)
@@ -188,7 +355,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         return window
     }
 
-    /// `animated` 只有切页路径传 true（顶边左边固定、底边动画到新页高度）。
+    /// 切页与高级设置展开/收起走动画（顶边左边固定、底边动画到新高度）。
     /// `present()` 与授权 sink 走默认 false——与一页式时代的行为一致。
     private func resizeToFitKeepingTopEdge(animated: Bool = false) {
         guard let window, let diagnosticsSession else { return }
@@ -199,13 +366,15 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         let probe = NSHostingView(
             rootView: SettingsWindowContent(
                 store: store,
+                menuBarIconStore: menuBarIconStore,
                 coordinator: coordinator,
                 licenseStore: licenseStore,
                 tabState: tabState,
                 feedbackDraft: feedbackDraft,
                 diagnostics: diagnosticsSession,
                 collectDiagnostics: collectDiagnostics,
-                onShowWelcomeGuide: onShowWelcomeGuide
+                onShowWelcomeGuide: onShowWelcomeGuide,
+                iconActions: nil
             )
             .frame(width: SettingsWindowView.contentWidth)
         )

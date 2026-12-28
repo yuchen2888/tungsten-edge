@@ -43,7 +43,7 @@ enum HoverStyle: String, CaseIterable {
     case standard
     case quiet
 
-    /// **默认 `.quiet`**（owner 2026-09-01 定，此前是 `.standard`）：全新装上时鼠标划过
+    /// **旧用户缺省 `.quiet`**：鼠标划过
     /// 任务条不弹应用名气泡，只有轻微放大。老用户键里已有值，不受影响。
     static let `default` = HoverStyle.quiet
 
@@ -107,15 +107,33 @@ final class AppSettingsStore: ObservableObject {
     /// 自用改版：主栏最右端的「最近关闭的 App」区。默认开。
     @Published private(set) var showRecentlyQuit: Bool
     /// Front-window bar: the running dot under the card whose window is in front stretches into a
-    /// short bar (`FrontWindowIndicatorDecision`). Off by default for everyone (owner 2026-10-16),
-    /// so it sits in `register(defaults:)` like the other plain toggles — no fresh-install seed.
+    /// short bar (`FrontWindowIndicatorDecision`). Off for existing users with no saved choice; fresh installs seed it on (owner 2026-12-17).
     @Published private(set) var frontWindowBar: Bool
+    /// Settings → Advanced → Drawer Settings: every cell of the drawer capsule opens / closes the drawer
+    /// instead of launching the app shown there (`DrawerCapsuleInteraction`). Off by default, so an
+    /// upgrade keeps the direct-launch cells; a missing key reads as off and is never registered.
+    @Published private(set) var drawerCapsuleAlwaysOpensDrawer: Bool
     /// 任务条尺寸档位。面板几何与条内所有 chip 尺寸都由它派生。
     @Published private(set) var dockPanelHeight: DockPanelHeight
     @Published private(set) var windowLabelWidth: WindowLabelWidth
-    @Published private(set) var fixedWindowLabelWidth: Bool
+    @Published private(set) var automaticWindowLabelWidth: AutomaticWindowLabelWidth
+    @Published private(set) var windowLabelMode: WindowLabelMode
+    var fixedWindowLabelWidth: Bool { windowLabelMode == .fixedWidth }
+    /// True whenever titled window cards render in the icon-only style: either Icon only mode is
+    /// chosen, or Fixed width is dragged all the way to 0.
+    var usesIconOnlyWindowLabels: Bool {
+        windowLabelMode == .iconOnly || (windowLabelMode == .fixedWidth && windowLabelWidth.isIconOnly)
+    }
+    /// Fixed width and Fit to title each store their own independent width preference.
     var chipLabelSizing: ChipLabelSizing {
-        ChipLabelSizing(width: windowLabelWidth, isFixed: fixedWindowLabelWidth)
+        switch windowLabelMode {
+        case .automatic:
+            return ChipLabelSizing(automaticWidth: automaticWindowLabelWidth)
+        case .fixedWidth:
+            return ChipLabelSizing(width: windowLabelWidth, isFixed: true, isIconOnly: usesIconOnlyWindowLabels)
+        case .iconOnly:
+            return ChipLabelSizing(automaticWidth: automaticWindowLabelWidth, isIconOnly: true)
+        }
     }
     // The host brackets publication, not a later Combine delivery, so local animations cannot start.
     var layoutChangeHandler: ((TaskbarLayoutKind, () -> Void) -> Void)?
@@ -139,6 +157,10 @@ final class AppSettingsStore: ObservableObject {
     @Published private(set) var scrollReverserEnabled: Bool
     /// 任务条显示位置。默认 `.followMouse` = 现状（底边停留切屏）；`.pinned` 固定到某屏。
     @Published private(set) var taskbarScreenPlacement: TaskbarScreenPlacement
+    /// 多屏模式下用户选择不展示任务条的屏幕 UUID 集合（空集合 = 所有在场屏都展示）。
+    @Published private(set) var multiDisplayExcludedDisplayUUIDs: Set<String>
+    /// 最近一次使用的多屏显示方式（镜像栏 / 每屏独立栏），从跟随或单屏切入多屏时沿用。
+    @Published private(set) var lastMultiDisplayMode: TaskbarScreenMode
     /// 这台机器上已经成功提交过邮箱订阅。只用来把设置里那段订阅区块收起来，
     /// 免得已经留过邮箱的人被同一段话反复看见。**不是**「是否为原始用户」的凭据——
     /// 那个凭据是 `InstallationRecord` 的首装时间戳，以及服务端那份名单。
@@ -156,6 +178,7 @@ final class AppSettingsStore: ObservableObject {
     private(set) var lastEnabledNativeDockAutoHideDelay: Double
 
     var nativeDockAutoHideEnabled: Bool { nativeDockAutoHideDelay != Self.neverHideDelay }
+    var suppressQuitRestorePrompt: Bool { defaults.bool(forKey: Keys.suppressQuitRestorePrompt) }
     var edgeAutoHideEnabled: Bool { edgeAutoHideDelay != Self.neverHideDelay }
     var taskbarPerDisplaySeedPending: Bool {
         defaults.bool(forKey: Keys.taskbarScreenPerDisplaySeedPending)
@@ -197,6 +220,7 @@ final class AppSettingsStore: ObservableObject {
         showTrash = defaults.bool(forKey: Keys.showTrash)
         showRecentlyQuit = defaults.bool(forKey: Keys.showRecentlyQuit)
         frontWindowBar = defaults.bool(forKey: Keys.frontWindowBar)
+        drawerCapsuleAlwaysOpensDrawer = defaults.bool(forKey: Keys.drawerCapsuleAlwaysOpensDrawer)
         // 有意**不**进上面的 register：缺键即 false = 老用户维持关。
         // 全新安装那一次由 `seedWindowLiftEnabledForFreshInstall()` 显式写成 true——
         // register 一个 true 会把**所有**从没碰过这个开关的老用户一并打开，而这个功能
@@ -237,6 +261,17 @@ final class AppSettingsStore: ObservableObject {
             // 降级不毁掉用户在新版本里做的选择。
             taskbarScreenPlacement = .followMouse
         }
+        let storedExcluded = defaults.stringArray(forKey: Keys.multiDisplayExcludedDisplayUUIDs) ?? []
+        multiDisplayExcludedDisplayUUIDs = Set(storedExcluded.filter { !$0.isEmpty })
+        if let rawLastMulti = defaults.string(forKey: Keys.lastMultiDisplayMode),
+           let parsedLastMulti = TaskbarScreenMode(rawValue: rawLastMulti),
+           parsedLastMulti == .allScreens || parsedLastMulti == .allScreensPerDisplay {
+            lastMultiDisplayMode = parsedLastMulti
+        } else if defaults.string(forKey: Keys.taskbarScreenMode) == TaskbarScreenMode.allScreens.rawValue {
+            lastMultiDisplayMode = .allScreens
+        } else {
+            lastMultiDisplayMode = .allScreensPerDisplay
+        }
         // Bar height: the new key wins; a user upgrading from the four-tier releases carries only
         // the legacy `dockSize` string, which is mapped once (the legacy key is read here and
         // never written or removed, so a rollback still finds it). Corrupt values fall back to
@@ -245,7 +280,13 @@ final class AppSettingsStore: ObservableObject {
         windowLabelWidth = WindowLabelWidth(clamping: CGFloat(
             DefaultsValueParsing.finiteNumericValue(defaults.object(forKey: Keys.windowLabelWidth))
                 ?? Double(WindowLabelWidth.default.points)))
-        fixedWindowLabelWidth = defaults.bool(forKey: Keys.fixedWindowLabelWidth)
+        automaticWindowLabelWidth = AutomaticWindowLabelWidth(clamping: CGFloat(
+            DefaultsValueParsing.finiteNumericValue(defaults.object(forKey: Keys.automaticWindowLabelWidth))
+                ?? Double(AutomaticWindowLabelWidth.default.points)))
+        // The mode key wins; before it existed the choice was the legacy fixed-width bool, which is
+        // read here without ever being rewritten on read.
+        windowLabelMode = defaults.string(forKey: Keys.windowLabelMode).flatMap(WindowLabelMode.init(rawValue:))
+            ?? (defaults.bool(forKey: Keys.fixedWindowLabelWidth) ? .fixedWidth : .automatic)
         hoverStyle = HoverStyle(rawValue: defaults.string(forKey: Keys.hoverStyle) ?? "") ?? .default
         let nativeDelay = Self.sanitizedStoredDelay(
             defaults.object(forKey: Keys.nativeDockAutoHideDelay),
@@ -299,11 +340,21 @@ final class AppSettingsStore: ObservableObject {
         }
     }
 
-    func setFixedWindowLabelWidth(_ value: Bool) {
-        guard fixedWindowLabelWidth != value else { return }
+    func setAutomaticWindowLabelWidth(_ value: AutomaticWindowLabelWidth) {
+        guard automaticWindowLabelWidth != value else { return }
         changeLayout(.labelWidth) {
-            fixedWindowLabelWidth = value
-            defaults.set(value, forKey: Keys.fixedWindowLabelWidth)
+            automaticWindowLabelWidth = value
+            defaults.set(Double(value.points), forKey: Keys.automaticWindowLabelWidth)
+        }
+    }
+
+    func setWindowLabelMode(_ value: WindowLabelMode) {
+        guard windowLabelMode != value else { return }
+        changeLayout(.labelWidth) {
+            windowLabelMode = value
+            defaults.set(value.rawValue, forKey: Keys.windowLabelMode)
+            // Kept in step so a rollback to a build that only knows the bool still lands right.
+            defaults.set(value == .fixedWidth, forKey: Keys.fixedWindowLabelWidth)
         }
     }
 
@@ -348,6 +399,12 @@ final class AppSettingsStore: ObservableObject {
 
     func setTaskbarScreenPlacement(_ value: TaskbarScreenPlacement) {
         consumeTaskbarPerDisplaySeedIfPresent()
+        if value == .allScreens || value == .allScreensPerDisplay {
+            if lastMultiDisplayMode != value.mode {
+                lastMultiDisplayMode = value.mode
+                defaults.set(value.mode.rawValue, forKey: Keys.lastMultiDisplayMode)
+            }
+        }
         guard taskbarScreenPlacement != value else { return }
         taskbarScreenPlacement = value
         defaults.set(value.mode.rawValue, forKey: Keys.taskbarScreenMode)
@@ -357,8 +414,104 @@ final class AppSettingsStore: ObservableObject {
                 forKey: Keys.taskbarScreenPinned
             )
         }
-        // 切回 followMouse 时**保留** pinned 字典不删（remembered 惯例，
-        // 同 lastEnabledEdgeAutoHideDelay 的精神：再切回固定档时还记得上次选的屏）。
+        // 切回 followMouse 时**保留** pinned 字典与 lastMultiDisplayMode 不删（remembered 惯例，
+        // 同 lastEnabledEdgeAutoHideDelay 的精神：再切回固定档或多屏档时还记得上次选择）。
+    }
+
+    /// 统一在「显示屏幕」菜单中点击一块屏幕：
+    /// - 跟随模式下点选一块屏 → 固定到该单屏；
+    /// - 固定单屏下点选另一块在场屏 → 进入多屏模式（沿用 lastMultiDisplayMode），仅保留这两块屏；
+    /// - 多屏模式下取消勾选若只剩一块在场屏 → 回落为固定该单屏；至少保留一块固定屏。
+    func toggleTaskbarScreen(
+        uuid: String,
+        name: String,
+        connectedScreens: [(uuid: String, title: String)]
+    ) {
+        guard !uuid.isEmpty else { return }
+        let connectedUUIDs = connectedScreens.map(\.uuid)
+        let multiPlacement: TaskbarScreenPlacement = lastMultiDisplayMode == .allScreens
+            ? .allScreens
+            : .allScreensPerDisplay
+        switch taskbarScreenPlacement {
+        case .followMouse:
+            setTaskbarScreenPlacement(.pinned(PinnedScreenSelection(uuid: uuid, name: name)))
+        case .pinned(let current):
+            guard current.uuid != uuid else { return }
+            let selected = Set(connectedUUIDs).intersection([current.uuid, uuid])
+            if selected.count >= 2 {
+                var updated = multiDisplayExcludedDisplayUUIDs
+                for connectedUUID in connectedUUIDs {
+                    if selected.contains(connectedUUID) {
+                        updated.remove(connectedUUID)
+                    } else {
+                        updated.insert(connectedUUID)
+                    }
+                }
+                if updated != multiDisplayExcludedDisplayUUIDs {
+                    multiDisplayExcludedDisplayUUIDs = updated
+                    defaults.set(updated.sorted(), forKey: Keys.multiDisplayExcludedDisplayUUIDs)
+                }
+                setTaskbarScreenPlacement(multiPlacement)
+            } else {
+                setTaskbarScreenPlacement(.pinned(PinnedScreenSelection(uuid: uuid, name: name)))
+            }
+        case .allScreens, .allScreensPerDisplay:
+            let activeUUIDs = TaskbarDisplaySet.activeDisplayKeys(
+                connectedKeys: connectedUUIDs,
+                excludedMultiDisplayKeys: multiDisplayExcludedDisplayUUIDs
+            )
+            if activeUUIDs.contains(uuid) {
+                let remaining = activeUUIDs.filter { $0 != uuid }
+                guard !remaining.isEmpty else { return }
+                if remaining.count == 1, let onlyUUID = remaining.first {
+                    let onlyName = connectedScreens.first(where: { $0.uuid == onlyUUID })?.title ?? ""
+                    setTaskbarScreenPlacement(.pinned(PinnedScreenSelection(uuid: onlyUUID, name: onlyName)))
+                } else {
+                    setMultiDisplayScreenEnabled(uuid, enabled: false, connectedUUIDs: connectedUUIDs)
+                }
+            } else {
+                setMultiDisplayScreenEnabled(uuid, enabled: true, connectedUUIDs: connectedUUIDs)
+            }
+        }
+    }
+
+    func setMultiDisplayScreenEnabled(_ uuid: String, enabled: Bool, connectedUUIDs: [String] = []) {
+        guard !uuid.isEmpty else { return }
+        var updated = multiDisplayExcludedDisplayUUIDs
+        if enabled {
+            updated.remove(uuid)
+        } else {
+            // 至少保留一块在场屏显示任务条，避免多屏模式下全部取消勾选。
+            // 若所有在场屏此前都在排除列表里（例如仅剩的启用屏刚被拔掉，界面回落为全部勾选），
+            // 取消勾选其中一块屏时应保留其余在场屏处于启用态。
+            if !connectedUUIDs.isEmpty {
+                if connectedUUIDs.allSatisfy({ updated.contains($0) }) {
+                    for other in connectedUUIDs where other != uuid {
+                        updated.remove(other)
+                    }
+                }
+                let remaining = connectedUUIDs.filter { $0 != uuid && !updated.contains($0) }
+                guard !remaining.isEmpty else { return }
+            }
+            updated.insert(uuid)
+        }
+        guard updated != multiDisplayExcludedDisplayUUIDs else { return }
+        multiDisplayExcludedDisplayUUIDs = updated
+        defaults.set(updated.sorted(), forKey: Keys.multiDisplayExcludedDisplayUUIDs)
+    }
+
+    func toggleMultiDisplayScreen(uuid: String, connectedUUIDs: [String]) {
+        let currentlyEnabled: Bool
+        if connectedUUIDs.isEmpty {
+            currentlyEnabled = !multiDisplayExcludedDisplayUUIDs.contains(uuid)
+        } else {
+            let activeUUIDs = Set(TaskbarDisplaySet.activeDisplayKeys(
+                connectedKeys: connectedUUIDs,
+                excludedMultiDisplayKeys: multiDisplayExcludedDisplayUUIDs
+            ))
+            currentlyEnabled = activeUUIDs.contains(uuid)
+        }
+        setMultiDisplayScreenEnabled(uuid, enabled: !currentlyEnabled, connectedUUIDs: connectedUUIDs)
     }
 
     /// Only a genuinely fresh install may arm this; the store's own init never creates the key.
@@ -431,6 +584,18 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value, forKey: Keys.frontWindowBar)
     }
 
+    func setDrawerCapsuleAlwaysOpensDrawer(_ value: Bool) {
+        guard drawerCapsuleAlwaysOpensDrawer != value else { return }
+        drawerCapsuleAlwaysOpensDrawer = value
+        defaults.set(value, forKey: Keys.drawerCapsuleAlwaysOpensDrawer)
+    }
+
+    func seedMenuAppearanceForFreshInstall(lineage: InstallLineage) {
+        guard lineage == .pristine else { return }
+        setHoverStyle(.standard)
+        setFrontWindowBar(true)
+    }
+
     /// Seeds "lift maximized windows clear of the taskbar" to on for a fresh install (owner 2026-09-01).
     ///
     /// **Only `AppDelegate` may call this, once.** The verdict is `InstallLineage`: a snapshot of the
@@ -494,6 +659,10 @@ final class AppSettingsStore: ObservableObject {
         guard nativeDockAutoHideDelay != snapped else { return }
         nativeDockAutoHideDelay = snapped
         defaults.set(snapped, forKey: Keys.nativeDockAutoHideDelay)
+    }
+
+    func setSuppressQuitRestorePrompt(_ value: Bool) {
+        defaults.set(value, forKey: Keys.suppressQuitRestorePrompt)
     }
 
     // 系统 Dock 组刻意不提供盲翻的 toggle 方法：系统状态可被外部改（⌥⌘D / 系统设置），
@@ -602,10 +771,13 @@ private enum Keys {
     static let showTrash = "com.tungsten.edge.showTrash"
     static let showRecentlyQuit = "personal.showRecentlyQuit"
     static let frontWindowBar = "com.tungsten.edge.frontWindowBar"
+    static let drawerCapsuleAlwaysOpensDrawer = "com.tungsten.edge.drawerCapsule.alwaysOpensDrawer"
     /// Continuous bar height in points (since the drag-to-resize release).
     static let dockPanelHeight = "com.tungsten.edge.dockPanelHeight"
     static let windowLabelWidth = "com.tungsten.edge.windowLabelWidth.points"
+    static let automaticWindowLabelWidth = "com.tungsten.edge.windowLabelWidth.automatic.points"
     static let fixedWindowLabelWidth = "com.tungsten.edge.windowLabelWidth.fixed"
+    static let windowLabelMode = "com.tungsten.edge.windowLabelMode"
     /// Legacy four-tier raw string. **Read once for migration, never written or removed.**
     static let dockSize = "com.tungsten.edge.dockSize"
     static let hoverStyle = "com.tungsten.edge.hoverStyle"
@@ -624,6 +796,10 @@ private enum Keys {
     static let taskbarScreenMode = "com.tungsten.edge.taskbarScreen.mode"
     /// 固定屏身份（字典：uuid / name）。切回 followMouse 时保留不删。
     static let taskbarScreenPinned = "com.tungsten.edge.taskbarScreen.pinned"
+    /// 多屏模式下不展示任务条的屏幕 UUID 数组。缺键 = 全部屏幕都展示。
+    static let multiDisplayExcludedDisplayUUIDs = "com.tungsten.edge.taskbarScreen.multiDisplayExcludedUUIDs"
+    /// 最近一次选择的多屏模式（allScreens / allScreensPerDisplay）。
+    static let lastMultiDisplayMode = "com.tungsten.edge.taskbarScreen.lastMultiDisplayMode"
     /// A fresh install waiting to first see multiple displays. Missing key = existing user,
     /// false = already consumed.
     static let taskbarScreenPerDisplaySeedPending = "com.tungsten.edge.taskbarScreen.perDisplaySeedPending"
@@ -634,6 +810,7 @@ private enum Keys {
     static let nativeDockAutoHideEnabled = "com.tungsten.edge.autoHide.nativeDock.enabled"
     static let nativeDockAutoHideDelay = "com.tungsten.edge.autoHide.nativeDock.delay"
     static let nativeDockAutoHideLastEnabledDelay = "com.tungsten.edge.autoHide.nativeDock.lastEnabledDelay"
+    static let suppressQuitRestorePrompt = "com.tungsten.edge.nativeDock.suppressQuitRestorePrompt"
     static let edgeAutoHideEnabled = "com.tungsten.edge.autoHide.edge.enabled"
     static let edgeAutoHideDelay = "com.tungsten.edge.autoHide.edge.delay"
     static let edgeAutoHideLastEnabledDelay = "com.tungsten.edge.autoHide.edge.lastEnabledDelay"

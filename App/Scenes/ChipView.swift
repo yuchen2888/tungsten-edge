@@ -5,9 +5,12 @@ import UniformTypeIdentifiers
 
 // MARK: - Chip View
 
-struct ChipView: View {
+struct ChipView: View, Equatable {
     @ObservedObject private var iconRevision = AppIconRevision.shared
-    @EnvironmentObject var runtime: AppRuntime
+    /// Held, not observed: an observed runtime re-ran every card's body on every inventory change
+    /// on every screen. What the body reads from it comes in as `optimisticState`; actions and
+    /// menus read it live when they fire.
+    let runtime: AppRuntime
     @EnvironmentObject var drawerStore: DrawerStore
     @EnvironmentObject var messagingStore: MessagingAppStore
     @EnvironmentObject var keptAppStore: KeptAppStore
@@ -38,6 +41,10 @@ struct ChipView: View {
     /// the running dot stretches into a short bar. **No default on purpose** — an omission must be a
     /// compile error (same rule as `scale`): the two strip call sites both have the projection in hand.
     let isFrontWindow: Bool
+    /// The optimistic overlay for `item.actionWindowID` (`AppRuntime.optimisticStatesByWindowID`).
+    /// **No default on purpose** (same rule as `scale`): omitted, a just-clicked card would keep its
+    /// old look until the inventory round-trip.
+    let optimisticState: OptimisticWindowState?
     var iconOnly: Bool = false
     var showRunningDot: Bool = false
     /// 见 `EnvironmentValues.isDragCarrierSnapshot`：拍副本时不画圆点、不烘投影。
@@ -45,8 +52,7 @@ struct ChipView: View {
     @Environment(\.chipPillUsesGlass) private var pillUsesGlass
     @Environment(\.displayScale) private var displayScale
     /// A height drag is a new icon size every tick: reuse the rendered bitmap until it ends.
-    @Environment(\.isPanelHeightResizing) private var isPanelHeightResizing
-    var drawerTap: (() -> Void)? = nil
+    @Environment(\.isTaskbarLayoutChanging) private var isTaskbarLayoutChanging
     /// 外部手势（重击/中键预览）触发的脉冲信号：nonce 变化即触发一次 fireTapPulse，
     /// 给活访达窗口预览那 ~200ms 反查延迟一个"点到了"的即时确认。默认 0 = 不脉冲。
     var pulseNonce: Int = 0
@@ -74,7 +80,7 @@ struct ChipView: View {
         hoverStyle.showsQuietHoverFeedback(isHovering: isHovered)
     }
     private var animationTraceKind: String {
-        !iconOnly && (item.showsTitle || isMessagingAppWindow) ? "window" : "icon"
+        wouldShowTitle && !labelSizing.isIconOnly ? "window" : "icon"
     }
 
     /// 按压状态的诊断出口。状态机本身在 `ChipPressFeedback` 里，这里只补 trace。
@@ -101,14 +107,25 @@ struct ChipView: View {
     /// 乐观态优先（交互打磨 2026-06-13）：点击瞬间 chip 立刻按预测态渲染
     ///（minimize → 变暗），不等快照 round-trip，也不再转圈。
     private var effectiveStatus: String {
-        runtime.optimisticStatesByWindowID[item.actionWindowID]?.status.rawValue ?? item.status
+        optimisticState?.status.rawValue ?? item.status
     }
 
     private var effectiveIsOnDesktop: Bool {
-        guard let optimistic = runtime.optimisticStatesByWindowID[item.actionWindowID] else {
+        guard let optimistic = optimisticState else {
             return item.isOnDesktop
         }
         return optimistic.status == .active
+    }
+
+    /// A card that carries a title in the automatic / fixed-width modes (icon-only mode draws it as an
+    /// icon card with an initial badge instead). The messaging zone's main chip is `iconOnly` and never does.
+    private var wouldShowTitle: Bool { !iconOnly && (item.showsTitle || isMessagingAppWindow) }
+
+    /// The initial for the corner disc: from the same trimmed string the title card would render.
+    private var initialBadgeText: String? {
+        guard WindowLabelPresentation.rendersInitialBadge(
+            isIconOnly: labelSizing.isIconOnly, wouldShowTitle: wouldShowTitle) else { return nil }
+        return WindowInitialText.resolve(title: labelTitle)
     }
 
     private var isMessagingAppWindow: Bool {
@@ -118,7 +135,7 @@ struct ChipView: View {
 
     var body: some View {
         Group {
-            if !iconOnly && (item.showsTitle || isMessagingAppWindow) {
+            if wouldShowTitle && !labelSizing.isIconOnly {
                 multiWindowChip
             } else {
                 bareIconChip
@@ -129,6 +146,27 @@ struct ChipView: View {
         .onChange(of: slotHidden) { hidden in
             if hidden, isTapPressed { isTapPressed = false }
         }
+    }
+
+    /// Call sites wrap the card in `.equatable()`, so this decides whether the body runs again.
+    /// **Every stored input the body or its menu reads must be compared here** — one left out
+    /// renders stale until something else changes. `StripItem.rendersSame` skips only `bounds`.
+    static func == (lhs: ChipView, rhs: ChipView) -> Bool {
+        lhs.runtime === rhs.runtime
+            && lhs.item.rendersSame(as: rhs.item)
+            && lhs.labelTitle == rhs.labelTitle
+            && lhs.scale == rhs.scale
+            && lhs.labelSizing == rhs.labelSizing
+            && lhs.hoverStyle == rhs.hoverStyle
+            && lhs.isHovered == rhs.isHovered
+            && lhs.showsWindowListInMenu == rhs.showsWindowListInMenu
+            && lhs.isFrontWindow == rhs.isFrontWindow
+            && lhs.optimisticState == rhs.optimisticState
+            && lhs.iconOnly == rhs.iconOnly
+            && lhs.showRunningDot == rhs.showRunningDot
+            && lhs.pulseNonce == rhs.pulseNonce
+            && lhs.badgeText == rhs.badgeText
+            && lhs.slotHidden == rhs.slotHidden
     }
 
     // MARK: - Icon-only chip
@@ -161,6 +199,16 @@ struct ChipView: View {
             .frame(width: ChipPillMetrics.cardWidth * scale,
                    height: ChipPillMetrics.bareIconSlot * scale,
                    alignment: .top)
+            // Anchored to the icon slot, not the 54pt card (the offset is measured from the slot's bottom
+            // edge), then raised 5pt clear of the running indicator. Always opaque: it only tells windows
+            // apart; minimized / off-desktop state is not its job.
+            .overlay(alignment: .bottomTrailing) {
+                if let initial = initialBadgeText {
+                    WindowInitialBadge(text: initial, scale: scale)
+                        .offset(y: ((ChipPillMetrics.chipHeight - ChipPillMetrics.bareIconSlot) / 2
+                                    - WindowInitialBadge.bottomInset) * scale)
+                }
+            }
             Spacer(minLength: 0)
         }
         .frame(width: ChipPillMetrics.cardWidth * scale,
@@ -196,7 +244,7 @@ struct ChipView: View {
         .contentShape(Rectangle())
         .onChange(of: isHovered) { recordHoverEvent($0) }
         .onTapGesture {
-            if let drawerTap { drawerTap() } else { runtime.toggle(windowID: item.actionWindowID) }
+            runtime.toggle(windowID: item.actionWindowID)
         }
         // 按压跟着**按下**走，不再等 onTapGesture（那是鼠标抬起才触发的）。挂在 contentShape
         // 之后，命中区域与点击完全一致。
@@ -251,16 +299,35 @@ struct ChipView: View {
         let titleColor: Color = effectiveIsOnDesktop ? theme.labelActive.color : theme.effectiveLabelInactive.color
         let capturedDisplayTitle = displayTitle
         let capturedFullTitle = fullTitle
-        // **可动画标量只包住药丸的底和描边，不包整张卡。**
-        //
-        // `ChipHoverProgress` 是 `Animatable` 视图：它的 `animatableData` 每变一次就重跑一次
-        // 内容闭包。以前它裹着整张卡，于是 0.18s 动画的**每一帧**都要把图标、文字、
-        // 内边距、布局整套重算，而真正在动的只有药丸底色和描边——`ChipHoverVisual` 的
-        // 其余字段（图标尺寸、药丸高度）在 2026-08-16 冻结悬停几何之后全是常量。
-        // 横扫一排标题卡时这笔开销是乘以卡数的。
-        //
-        // 缩进 `.background` 之后逐帧重算的只剩两个 shape，插值函数和数值一模一样，
-        // 所以观感逐像素不变（那是签收过的观感）。
+        let cardWidth = ChipPillMetrics.width(title: capturedDisplayTitle, scale: scale, sizing: labelSizing)
+            + 2 * ChipPillMetrics.titledCardInset * scale
+        return Group {
+            if labelSizing.isFixed {
+                fixedChip(title: capturedDisplayTitle, color: titleColor, cardWidth: cardWidth)
+            } else {
+                automaticChip(capturedDisplayTitle, titleColor: titleColor)
+            }
+        }
+        .chipQuietHoverScale(quietHoverFeedback, cardWidth: cardWidth, scale: scale)
+        .chipPressScale(isTapPressed)
+        // 同 bareIconChip：悬停与气泡都归任务条那块整条跟踪区，这里只照着 `isHovered` 画。
+        .contentShape(Rectangle())
+        .onChange(of: isHovered) { recordHoverEvent($0) }
+        .onTapGesture {
+            runtime.toggle(windowID: item.actionWindowID)
+        }
+        .chipPressGesture(
+            isPressed: $isTapPressed,
+            pulseNonce: pulseNonce,
+            onEvent: recordPressEvent
+        )
+        .nativeContextMenu { buildChipMenu() }
+        // 标签在 140pt 处截断，而这张卡上的标题还去掉了应用名后缀——完整标题只剩这一个出口。
+        // （悬停气泡不算：它显示的是应用名，而且新装用户默认是 `.quiet`、根本没有气泡。）
+        .help(capturedFullTitle)
+    }
+
+    private func automaticChip(_ capturedDisplayTitle: String, titleColor: Color) -> some View {
         let metrics = ChipHoverVisual.resolve(progress: 0, scale: scale)
         let pill = HStack(spacing: ChipPillMetrics.iconSpacing * scale) {
             appIcon(size: metrics.pillIconSize)
@@ -302,33 +369,51 @@ struct ChipView: View {
             }
         }
         .padding(.horizontal, ChipPillMetrics.titledCardInset * scale)
-        // 安静档的悬停反馈：整块轻微放大（标准档那一档的反馈是名字气泡 + 药丸提亮）。
-        //
-        // **卡宽必须传这张卡自己的**：等比放大在宽卡上外扩得多得多（实测 168.5pt 的卡
-        // 每侧外扩 8.4pt，把 10pt 的卡间缝挤到只剩 3.5pt，owner 2026-08-17 报）。
-        // 宽度用渲染药丸的同一个 `ChipPillMetrics.width`，不另写一份。
-        .chipQuietHoverScale(
-            quietHoverFeedback,
-            cardWidth: ChipPillMetrics.width(title: capturedDisplayTitle, scale: scale, sizing: labelSizing)
-                + 2 * ChipPillMetrics.titledCardInset * scale,
-            scale: scale
-        )
-        .chipPressScale(isTapPressed)
-        // 同 bareIconChip：悬停与气泡都归任务条那块整条跟踪区，这里只照着 `isHovered` 画。
-        .contentShape(Rectangle())
-        .onChange(of: isHovered) { recordHoverEvent($0) }
-        .onTapGesture {
-            if let drawerTap { drawerTap() } else { runtime.toggle(windowID: item.actionWindowID) }
-        }
-        .chipPressGesture(
-            isPressed: $isTapPressed,
-            pulseNonce: pulseNonce,
-            onEvent: recordPressEvent
-        )
-        .nativeContextMenu { buildChipMenu() }
-        // 标签在 140pt 处截断，而这张卡上的标题还去掉了应用名后缀——完整标题只剩这一个出口。
-        // （悬停气泡不算：它显示的是应用名，而且新装用户默认是 `.quiet`、根本没有气泡。）
-        .help(capturedFullTitle)
+    }
+
+    private func fixedChip(title: String, color: Color, cardWidth: CGFloat) -> some View {
+        let fixed = FixedLabelLayout(labelSizing.width)
+        let progress = fixed.collapse
+        let iconSize = fixed.iconSize * scale
+        let iconCenter = fixed.iconCenter
+        let plate = fixed.plate
+        let badgeScale = ChipPillMetrics.titledCardBadgeScale
+
+        return Color.clear
+            .frame(width: cardWidth, height: ChipPillMetrics.chipHeight * scale)
+            .overlay {
+                if plate > 0 {
+                    pillEmphasisBackground
+                        .frame(width: cardWidth - 2 * ChipPillMetrics.titledCardInset * scale,
+                               height: ChipPillMetrics.boxHeight * scale)
+                        .opacity(Double(plate))
+                }
+            }
+            .overlay(alignment: .leading) {
+                appIcon(size: iconSize)
+                    .overlay(alignment: .topTrailing) {
+                        if let badgeText {
+                            ChipBadgeView(text: badgeText, scale: scale * (badgeScale + (1 - badgeScale) * progress))
+                                .offset(y: -((ChipPillMetrics.chipHeight - ChipPillMetrics.bareIconSlot) / 2) * progress * scale)
+                        }
+                    }
+                    .offset(x: iconCenter * scale - iconSize / 2)
+            }
+            .overlay(alignment: .leading) {
+                FixedWindowTitle(title: title, color: color, scale: scale,
+                                 sizing: labelSizing, chipID: item.id)
+            }
+            .overlay(alignment: .bottom) {
+                if !isDragCarrierSnapshot {
+                    Capsule()
+                        .fill(theme.runningDot.color)
+                        .frame(width: (isFrontWindow ? ChipPillMetrics.frontWindowBarWidth : ChipPillMetrics.runningDotSize * progress) * scale,
+                               height: (isFrontWindow ? ChipPillMetrics.frontWindowBarHeight : ChipPillMetrics.runningDotSize) * scale)
+                        .opacity(isFrontWindow ? 1 : (showRunningDot ? Double(progress) : 0))
+                        .padding(.bottom, ChipPillMetrics.runningDotBottomPadding * scale)
+                        .animation(.easeInOut(duration: ChipPillMetrics.frontWindowBarAnimation), value: isFrontWindow)
+                }
+            }
     }
 
     private func titleLabel(_ title: String, color: Color) -> some View {
@@ -340,7 +425,7 @@ struct ChipView: View {
     private func appIcon(size: CGFloat) -> some View {
         Image(nsImage: AppIconResolver.icon(for: item.bundleIdentifier ?? item.appID, points: size,
                                              displayScale: displayScale, colorScheme: colorScheme,
-                                             allowsRendering: !isPanelHeightResizing))
+                                             allowsRendering: !isTaskbarLayoutChanging))
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)

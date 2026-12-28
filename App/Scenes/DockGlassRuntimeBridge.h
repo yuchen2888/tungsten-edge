@@ -31,6 +31,10 @@ NSString * _Nullable TEDockGlassDescribeLayer(id layer);
 /// The same reading for the material AppKit resolves for `variant`, from a throwaway glass view in a
 /// never-shown window. Main thread only, and never from inside a SwiftUI update.
 NSString * _Nullable TEDockGlassDescribeVariant(NSInteger variant);
+/// The glass's face levels ("W1.03/0.85": white / black of the face colour matrix), which tell a
+/// dark glass that turned light over a bright backdrop. Kept out of `TEDockGlassDescribeLayer`:
+/// its text decides active / inactive. Diagnostics only.
+NSString * _Nullable TEDockGlassDescribeFace(id layer);
 /// Copies supported background filters before changing their refraction. Other filters stay intact.
 BOOL TEDockGlassSetRefraction(id layer, double height, double amount);
 /// Copies a supported system rim effect; a nil amount preserves native light strength.

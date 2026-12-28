@@ -42,6 +42,18 @@ struct DragPayload {
     /// 能否投到「另一面板」触发收纳/移回。strip = `canStash`；drawer = 真收纳项（`drawerStore.contains`）。
     /// 纯固定项 = false：只能抽屉内排序，拖到任务条不高亮、不动作（Codex 二审）。
     let canExternalDrop: Bool
+    let capsuleSurfaceID: String?
+
+    init(source: DragSource, id: String, bundleID: String, item: StripItem?,
+         visualKind: DragVisualKind, canExternalDrop: Bool, capsuleSurfaceID: String? = nil) {
+        self.source = source
+        self.id = id
+        self.bundleID = bundleID
+        self.item = item
+        self.visualKind = visualKind
+        self.canExternalDrop = canExternalDrop
+        self.capsuleSurfaceID = capsuleSurfaceID
+    }
 }
 
 /// 跨面板拖动的唯一权威（拖卡进抽屉 路线 C / 抽屉拖回任务条，2026-06-20→21）。
@@ -54,6 +66,42 @@ struct DragPayload {
 final class DragController: ObservableObject {
     @Published private(set) var draggingPayload: DragPayload?
     @Published private(set) var isOverDropZone = false
+
+    struct CapsuleSession {
+        let surfaceID: String
+        let input: () -> DragCapsuleDrop.Input?
+        let began: () -> Void
+        let commit: (DragCapsuleDrop.Result) -> Void
+        let ended: () -> Void
+    }
+    private var capsuleSession: CapsuleSession?
+    private(set) var activeCapsuleSurfaceID: String?
+    private(set) var capsuleDrop: DragCapsuleDrop.Result?
+    var capsuleLandingEnabled: () -> Bool = { DragLandingSwitches.enabled }
+
+    private func clearCapsuleSession() {
+        let session = capsuleSession
+        capsuleSession = nil
+        activeCapsuleSurfaceID = nil
+        capsuleDrop = nil
+        session?.ended()
+    }
+
+    func capsuleSurfaceWillHide(_ surfaceID: String) {
+        guard activeCapsuleSurfaceID == surfaceID else { return }
+        if let landing { finishLanding(token: landing.token) }
+        else { cancelDrag() }
+    }
+
+    func completeCapsuleLanding(surfaceID: String) {
+        guard activeCapsuleSurfaceID == surfaceID, let landing else { return }
+        finishLanding(token: landing.token)
+    }
+
+    func capsuleGeometryChanged(surfaceID: String) {
+        guard activeCapsuleSurfaceID == surfaceID else { return }
+        retargetLandingIfNeeded()
+    }
 
     /// 拖动中的光标位置（屏幕坐标）。**刻意不是 `@Published`。**
     ///
@@ -74,10 +122,6 @@ final class DragController: ObservableObject {
     ///（`DockStripView` / `DrawerView` 的 `.onReceive`）——控制器不知道每种卡点下去该干什么。
     let carrierClicks: AnyPublisher<DragPayload, Never>
     private let carrierClickSubject = PassthroughSubject<DragPayload, Never>()
-    /// A bar card / messaging chip released on the capsule. Each capsule turns to its first page,
-    /// where the stashed app now sits (it goes to the front of the drawer order).
-    let capsuleStashes: AnyPublisher<String, Never>
-    private let capsuleStashSubject = PassthroughSubject<String, Never>()
     /// **存成 `let`，不要每次调用现 erase**：SwiftUI 的 `onReceive` 换了 publisher 实例就会重订阅，
     /// 而 `CurrentValueSubject` 一订阅就补发当前值，等于每次 body 都白跑一遍副作用。
     let pointerMoves: AnyPublisher<CGPoint, Never>
@@ -223,7 +267,7 @@ final class DragController: ObservableObject {
     /// 而条内拖动从不会在条上缩；普通情况下还会在同一轮里先缩到 0.82 再被转正弹回 1.0，
     /// 两个 0.12s 动画打架；`.reject` / `.releaseToMessaging` 两种模式下更是一直缩着。
     var carriedScale: CGFloat {
-        guard let source = draggingPayload?.source, source != .drawer else {
+        guard let source = draggingPayload?.source, [.strip, .messaging, .folder].contains(source) else {
             return DragLandingPlan.carriedScale
         }
         return isOverDropZone && !isConvertedToStrip
@@ -299,7 +343,12 @@ final class DragController: ObservableObject {
         // 松手先算好终点、之后才 `drawerStore.add`，卡一离开条，条变窄、整条重新居中，
         // 胶囊跟着往左滑 0.22s，而飞行还朝着胶囊的旧位置去。
         let updatedFlight: DragLandingFlight?
-        switch current.kind {
+        if current.payload.source == .capsule {
+            guard let result = capsuleDrop, let geometry = capsuleSession?.input()?.geometry,
+                  let rect = result.rect(in: geometry) else { return }
+            let to = CGPoint(x: rect.midX - carrierScreenFrame.minX, y: carrierScreenFrame.maxY - rect.midY)
+            updatedFlight = current.flight.sliding(to: to, toScale: result.toScale)
+        } else { switch current.kind {
         case .returnToSlot:
             var from = current.flight.from
             // 还没起飞、锚点却在另一块屏上（跨屏拖窗松手时锚点由另一条 strip 晚一轮报上来）：
@@ -321,7 +370,7 @@ final class DragController: ObservableObject {
                                                         fromScale: current.flight.fromScale,
                                                         targetScreenRect: stashTargetProvider(),
                                                         carrierScreenFrame: carrierScreenFrame)
-        }
+        } }
         guard let updated = updatedFlight,
               hypot(updated.to.x - current.flight.to.x, updated.to.y - current.flight.to.y) > 0.5
         else { return }
@@ -405,9 +454,10 @@ final class DragController: ObservableObject {
         landing = nil            // ← 条 / 抽屉在本轮 SwiftUI 提交里让卡显形
         convertedChipID = nil    // 转正那张卡的空槽撑到这里为止，和 `landing` 同一轮放开
         clearStripClaims()
+        clearCapsuleSession()
         setStripSlotCollapsed(false)   // 吸进胶囊的那张此刻已是抽屉成员，条上本来就没它了
         lastKnownSlotAnchor = nil
-        hideCarrierInSlotRevealCommit()
+        hideCarrierInSlotRevealCommit(stoppingFlight: current.payload.source == .capsule)
         retireCarrierAfterHandoff()
     }
 
@@ -423,9 +473,11 @@ final class DragController: ObservableObject {
     /// 显式事务在没有外层隐式事务时会立即上送，副本先于卡消失，就成了反向的空档。落地是定时器
     /// 回调、没有事件洪流，隐式事务本轮必刷（那条「载体改动必须显式事务」的规矩针对的是拖动中）。
     /// 隐式动作由 `carrierActionGate` 只在这一次赋值期间关掉，否则 opacity 会走默认的 0.25s 淡出。
-    private func hideCarrierInSlotRevealCommit() {
+    private func hideCarrierInSlotRevealCommit(stoppingFlight: Bool = false) {
         guard let layer = carrierLayer else { return }
         carrierActionGate.suppressesImplicitActions = true
+        // An interrupted fade must leave in the slot-reveal commit too.
+        if stoppingFlight { layer.removeAllAnimations() }
         layer.opacity = 0
         carrierActionGate.suppressesImplicitActions = false
     }
@@ -635,6 +687,7 @@ final class DragController: ObservableObject {
         carrierRetiring = false
         convertedChipID = nil
         clearStripClaims()
+        clearCapsuleSession()
         setStripSlotCollapsed(false)
         lastKnownSlotAnchor = nil
         guard landing != nil else { return }
@@ -717,8 +770,13 @@ final class DragController: ObservableObject {
     private(set) var activeStripSurfaceID: String?
     /// 起拖那条 strip（抽屉起拖为 nil）。跨屏投放的判据 = 松手时 `activeStripSurfaceID != originStripSurfaceID`。
     private(set) var originStripSurfaceID: String?
+    private(set) var originStripDisplayUUID: String?
     /// 当前认领那条 strip 固定的屏（`claimStripSurface(_:displayUUID:)` 带进来），跨屏投放搬窗口用。
     private(set) var activeStripDisplayUUID: String?
+    /// 当前有任务条的屏 UUID 集合（由编排层注入）；空集合表示未启用按屏守卫（单测 / 单单元）。
+    var activeStripDisplayUUIDsProvider: () -> Set<String> = { [] }
+    /// 指针坐标对应的显示器 UUID（由编排层注入，单测可覆写）。
+    var displayUUIDForLocation: ((CGPoint) -> String?)?
     /// 认领换手时 +1。`activeStripSurfaceID` 刻意不是 `@Published`，但 ④ 下投影层要按认领决定
     /// 拖动中的那张卡画在哪条上（`DockStripView.makeProjection`），换手得让各条重算一次——
     /// 换手只在指针跨条时发生，不是每帧。
@@ -740,7 +798,32 @@ final class DragController: ObservableObject {
     private func clearStripClaims() {
         activeStripSurfaceID = nil
         originStripSurfaceID = nil
+        originStripDisplayUUID = nil
         activeStripDisplayUUID = nil
+    }
+
+    private func pointerDisplayUUID(at loc: CGPoint) -> String? {
+        displayUUIDForLocation?(loc)
+    }
+
+    func updateLocationForTesting(_ loc: CGPoint) {
+        update(loc)
+    }
+
+    /// 指针移到无任务条的屏（或屏外）时撤销跨屏临时认领，退回起拖栏，避免松手误搬去最后经过的那块屏。
+    private func revokeTemporaryStripClaimIfNeeded(at loc: CGPoint) {
+        guard let p = draggingPayload, p.source == .strip, conversion == nil,
+              let origin = originStripSurfaceID, activeStripSurfaceID != origin else { return }
+        let activeUUIDs = activeStripDisplayUUIDsProvider()
+        guard !activeUUIDs.isEmpty else { return }
+        if let pointerUUID = pointerDisplayUUID(at: loc), activeUUIDs.contains(pointerUUID) {
+            return
+        }
+        activeStripSurfaceID = origin
+        activeStripDisplayUUID = originStripDisplayUUID
+        lastKnownSlotAnchor = nil
+        if landingAnchor?.owner == .strip { landingAnchor = nil }
+        stripClaimGeneration &+= 1
     }
 
     /// **拖出即合拢**（owner 2026-09-03，对齐原生 Dock；反转 2026-08-20「从条上拿走的方向钳住条宽」）：
@@ -757,14 +840,14 @@ final class DragController: ObservableObject {
     /// 只认当前认领那条的框：认领本身由指针所在的屏决定（`.strip` 载荷跨屏，`claimStripSurface`），
     /// 消息 / 文件夹 chip 不跨条、认领一直是起拖那条。
     func noteStripEntered(surfaceID: String, displayUUID: String?) {
-        guard let p = draggingPayload, p.source != .drawer, conversion == nil,
+        guard let p = draggingPayload, [.strip, .messaging, .folder].contains(p.source), conversion == nil,
               activeStripSurfaceID == surfaceID else { return }
         setStripSlotCollapsed(false)
     }
 
     /// 指针清楚出了这条 strip 的判定框。只有当前认领那条离开才算「离开任务条」（认领不因此换手）。
     func noteStripLeft(surfaceID: String) {
-        guard let p = draggingPayload, p.source != .drawer, conversion == nil,
+        guard let p = draggingPayload, [.strip, .messaging, .folder].contains(p.source), conversion == nil,
               activeStripSurfaceID == surfaceID else { return }
         setStripSlotCollapsed(true)
     }
@@ -790,9 +873,6 @@ final class DragController: ObservableObject {
     /// 抽屉图标松手落进任务条时回调（精确落点路径 + 降级路径都会触发）。
     /// PanelCoordinator 用它关闭抽屉；与 onDrawerToStripCommitted 独立，互不替代。
     var onDrawerToStripCompleted: ((String) -> Void)?
-    /// Called right before a capsule release adds the app to `drawerStore`: the order is written
-    /// first, or `reconciled(members:)` shows the new member last for a frame.
-    var onCapsuleStashWillAdd: ((String) -> Void)?
     /// 文件夹 chip 拖动的实时落点分类——**DockStripView 算好写入**（它才有 folderChipFrames/
     /// shelfFrame/stripRootScreenRect），载体视图（DragCarrierView）只读它决定要不要淡出。
     /// 最终 mouseUp 仍由 `endDrag()` 触发，并用 `folderDropGeometry` 重新分类一次。
@@ -904,7 +984,6 @@ final class DragController: ObservableObject {
          stashTargetProvider: @escaping () -> CGRect? = { nil }) {
         self.pointerMoves = pointerSubject.eraseToAnyPublisher()
         self.carrierClicks = carrierClickSubject.eraseToAnyPublisher()
-        self.capsuleStashes = capsuleStashSubject.eraseToAnyPublisher()
         self.drawerStore = drawerStore
         self.messagingStore = messagingStore
         self.membershipController = membershipController
@@ -918,6 +997,8 @@ final class DragController: ObservableObject {
     /// 按下那一刻预备好的载体：位图已挂上图层、纹理已经上传过（见 `prepareCandidate`）。
     private struct Candidate {
         let payloadID: String
+        let source: DragSource?
+        let capsuleSurfaceID: String?
         let snapshot: CarrierSnapshot
         let sourceScreenRect: CGRect
         let preparedAt: CFTimeInterval
@@ -938,17 +1019,19 @@ final class DragController: ObservableObject {
     /// 0.01 肉眼不可见（深色底板上不到 3/255 的亮度），但会真的走一遍上传。
     /// 一次点击付 ~0.6ms 的快照 + 一次透明面板 order front，可以接受。
     /// 松手没起拖 → `clearCandidate`。候选按 `payloadID` 认领，对不上就退回没有候选那条路。
-    func prepareCandidate(payloadID: String, sourceScreenRect: CGRect,
+    func prepareCandidate(payloadID: String, source: DragSource? = nil, capsuleSurfaceID: String? = nil,
+                          sourceScreenRect: CGRect,
                           snapshot: @autoclosure () -> CarrierSnapshot?) {
         guard draggingPayload == nil, landing == nil,
               sourceScreenRect.width > 0, sourceScreenRect.height > 0 else { return }
         // 幂等：`minimumDistance: 0` 的手势按住不放会一直 `onChanged`，同一次按下只预备一次。
-        if let current = candidate, current.payloadID == payloadID,
+        if let current = candidate, current.payloadID == payloadID, current.source == source,
+           current.capsuleSurfaceID == capsuleSurfaceID,
            CACurrentMediaTime() - current.preparedAt < Self.candidateFreshness {
             return
         }
         guard let snapshot = snapshot() else { return }
-        candidate = Candidate(payloadID: payloadID, snapshot: snapshot,
+        candidate = Candidate(payloadID: payloadID, source: source, capsuleSurfaceID: capsuleSurfaceID, snapshot: snapshot,
                               sourceScreenRect: sourceScreenRect, preparedAt: CACurrentMediaTime())
         let frame = ensureCarrierPanel(for: CGPoint(x: sourceScreenRect.midX, y: sourceScreenRect.midY))
         guard let layer = carrierLayer, let panel = carrierPanel else { return }
@@ -987,20 +1070,31 @@ final class DragController: ObservableObject {
     /// - Parameter stripSurfaceID: 起拖的那条 strip 的表面身份（`activeStripSurfaceID`）；抽屉起拖传 nil。
     func beginDrag(payload: DragPayload,
                    stripSurfaceID: String? = nil,
+                   stripDisplayUUID: String? = nil,
+                   capsuleSession: CapsuleSession? = nil,
                    startScreenLocation: CGPoint,
                    grabOffset: CGSize,
                    sourceScreenRect: CGRect,
                    pose: DragCarrierGeometry.PickUpPose,
                    snapshot: @autoclosure () -> CarrierSnapshot?) {
         guard draggingPayload == nil else { return }
+        if payload.source == .capsule {
+            guard let capsuleSession, capsuleSession.surfaceID == payload.capsuleSurfaceID else { return }
+        }
         // 同一张卡还在归位飞行 → 从图标此刻的位置接着拖，不走「瞬收 + 从卡槽重新抬起」那一下跳
         //（见 `regrabLanding`）。任务条上这条路平时到不了——空卡槽是 opacity 0，SwiftUI 不给它
         // 命中（合成实测）——留着是护栏：哪个面板 / 哪个系统版本要是给了，也得是接着拖而不是跳。
         if let current = landing, current.payload.id == payload.id,
+           current.payload.source == payload.source,
+           current.payload.capsuleSurfaceID == payload.capsuleSurfaceID,
            regrabLanding(at: startScreenLocation, requireHit: false) {
             return
         }
-        let prepared = candidate.flatMap { $0.payloadID == payload.id ? $0 : nil }
+        if payload.source == .capsule || landing?.payload.source == .capsule { abortLanding() }
+        let prepared = candidate.flatMap {
+            $0.payloadID == payload.id && $0.capsuleSurfaceID == payload.capsuleSurfaceID
+                && ($0.source == nil ? payload.source != .capsule : $0.source == payload.source) ? $0 : nil
+        }
         candidate = nil
         guard let image = prepared?.snapshot ?? snapshot() else {
             HoverTrace.dragHandoff("noSnapshot", msSinceBegin: 0)
@@ -1010,9 +1104,13 @@ final class DragController: ObservableObject {
         // 上一次的归位还在飞就立刻收掉（**不走延后交接**：那是给正常落地用的）。
         abortLanding()
         endHoverHold()
+        self.capsuleSession = capsuleSession
+        activeCapsuleSurfaceID = capsuleSession?.surfaceID
+        capsuleSession?.began()
         activeStripSurfaceID = stripSurfaceID   // 放在 abortLanding 之后：中止上一趟飞行会清掉认领
         originStripSurfaceID = stripSurfaceID
-        activeStripDisplayUUID = nil
+        originStripDisplayUUID = stripDisplayUUID
+        activeStripDisplayUUID = stripDisplayUUID
         let started = CACurrentMediaTime()
         dragBeganAt = started
         let hadCarrier = carrierPanel != nil
@@ -1194,6 +1292,7 @@ final class DragController: ObservableObject {
             applyCarrierVisualState(animated: true)
         }
         refreshDropZone()
+        revokeTemporaryStripClaimIfNeeded(at: loc)
         pointerSubject.send(loc)    // 副作用订阅方（条 / 抽屉），不建立视图依赖
         auditCarrierVisibility()
     }
@@ -1236,17 +1335,29 @@ final class DragController: ObservableObject {
 
     /// 正常松手：在投放区 → 按来源收纳/移回；否则什么都不做（区内排序已在拖动中实时提交）。
     /// `.messaging`/`.drawer` 的收尾决策走纯逻辑 `DragConversionPlan.endAction`（单测覆盖）。
-    func endDrag() {
+    func endDrag(at screenPoint: CGPoint? = nil) {
         guard let p = draggingPayload else { return }
+        if let screenPoint { update(screenPoint) }
         let spanStart = HoverTrace.now(); defer { HoverTrace.span("endDrag", since: spanStart) }
         // 飞行途中重抓、松手没挪 = **点了一下这张卡**：图标照常接着飞回卡槽（不收纳、不落定什么），
         // 然后把「被点了」交给拥有它的面板去做唤醒 / 最小化（owner 2026-08-19：落地前点它没反应）。
         if let origin = regrabOrigin,
            hypot(globalLocation.x - origin.x, globalLocation.y - origin.y) < DragLandingPlan.regrabClickSlop {
+            if p.source == .capsule {
+                if endCapsuleDrag(p, returningOnly: true) {
+                    HoverTrace.dragHandoff("click", msSinceBegin: 0)
+                    carrierClickSubject.send(p)
+                }
+                return
+            }
             let folderZone = folderDropGeometry?.classify(screenPoint: globalLocation) ?? .folderZone
             teardown(landing: plannedLanding(for: p, folderZone: folderZone, allowStash: false))
             HoverTrace.dragHandoff("click", msSinceBegin: 0)
             carrierClickSubject.send(p)
+            return
+        }
+        if p.source == .capsule {
+            endCapsuleDrag(p)
             return
         }
         let external = isOverDropZone
@@ -1254,6 +1365,7 @@ final class DragController: ObservableObject {
         let convertedBid = convertedDrawerBundleID
         let origin = originSource ?? p.source   // 必须赶在 teardown() 清 conversion 之前取
         let finalLocation = globalLocation
+        revokeTemporaryStripClaimIfNeeded(at: finalLocation)
         let folderZone = folderDropGeometry?.classify(screenPoint: finalLocation) ?? .folderZone
         let action = DragConversionPlan.endAction(source: p.source,
                                                   isConvertedToStrip: converted,
@@ -1274,6 +1386,8 @@ final class DragController: ObservableObject {
             onCrossStripDrop?(p, crossStripDisplayUUID)
         }
         switch p.source {
+        case .capsule:
+            break
         case .folder:
             onFolderDragEnded?(p.id, folderZone)
         case .strip:
@@ -1281,13 +1395,13 @@ final class DragController: ObservableObject {
             // 走到这支 = 没进抽屉体的卡：在投放区(胶囊)松手 → 改 drawer placement。
             // kept 不在这里动——四条入口共用 switch 之后那段统一判据。
             if external {
-                stashOntoCapsule(p.bundleID)
+                drawerStore.add(p.bundleID)
             }
         case .messaging:
             // 消息区起拖未转换（转换后来源已是 .drawer），或抽屉起拖已释放回消息区（drawer.remove
             // 已发生，松手即落定）。投放区（胶囊）→ 收纳；其余任意位置 → 原地不动（区内重排已实时提交）。
             if action == .stashMessagingChip {
-                stashOntoCapsule(p.bundleID)
+                drawerStore.add(p.bundleID)
             }
         case .drawer:
             switch action {
@@ -1315,13 +1429,6 @@ final class DragController: ObservableObject {
         membershipController.applyDragLanding(bundleID: p.bundleID, originSource: origin)
     }
 
-    /// Capsule release lands at the front of the drawer, as a Finder drop does (`Docs/27`).
-    private func stashOntoCapsule(_ bundleID: String) {
-        onCapsuleStashWillAdd?(bundleID)
-        drawerStore.add(bundleID)
-        capsuleStashSubject.send(bundleID)
-    }
-
     /// 取消：拖动中目标消失、切屏等异常路径。先按当前转换态回滚已发生的 store 变更
     /// （与各"拖出还原"同路径），再收尾——每个临时态都恢复原成员关系。
     func cancelDrag() {
@@ -1344,6 +1451,33 @@ final class DragController: ObservableObject {
         }
         // 异常取消（目标消失/切屏）不飞：那不是"落到某一格"，飞回一个已经不存在的位置只会更怪。
         teardown(landing: nil)
+    }
+
+    @discardableResult
+    private func endCapsuleDrag(_ payload: DragPayload, returningOnly: Bool = false) -> Bool {
+        guard let session = capsuleSession, let input = session.input() else {
+            teardown(landing: nil)
+            return false
+        }
+        let result = DragCapsuleDrop.resolve(id: payload.id, point: globalLocation,
+                                             input: input, returningOnly: returningOnly)
+        capsuleDrop = result
+        var flight: Landing?
+        if capsuleLandingEnabled(), let rect = result.targetRect {
+            followScreenIfNeeded(CGPoint(x: rect.midX, y: rect.midY))
+            placeCarrierUnderPointer()
+            let from = DragCarrierGeometry.topLeftCarriedCenter(pointer: globalLocation,
+                grabOffset: grabOffset, panelFrame: carrierScreenFrame)
+            if let path = DragCapsuleDrop.flight(from: from, fromScale: carriedScale,
+                                                 result: result, panelFrame: carrierScreenFrame) {
+                landingToken &+= 1
+                flight = Landing(token: landingToken, payload: payload,
+                                 kind: result.canRegrab ? .returnToSlot : .stash, flight: path)
+            }
+        }
+        session.commit(result)
+        teardown(landing: flight)
+        return result.action != .cancel
     }
 
     /// 这次松手该不该飞、飞到哪。拿不到落点锚点（或被 `DOCK_DRAG_LANDING=0` 关掉）→ nil → 瞬时收尾。
@@ -1415,6 +1549,14 @@ final class DragController: ObservableObject {
         guard !external, conversion == nil, payload.source == .strip,
               let origin = originStripSurfaceID, let active = activeStripSurfaceID,
               active != origin else { return nil }
+        let activeUUIDs = activeStripDisplayUUIDsProvider()
+        if !activeUUIDs.isEmpty {
+            guard let target = activeStripDisplayUUID,
+                  activeUUIDs.contains(target),
+                  pointerDisplayUUID(at: globalLocation) == target else {
+                return nil
+            }
+        }
         return activeStripDisplayUUID
     }
 
@@ -1429,7 +1571,7 @@ final class DragController: ObservableObject {
                                                 isOverDropZone: isOverDropZone,
                                                 isMessagingMember: messagingStore.contains(payload.bundleID))
                 == .stashMessagingChip
-        case .drawer, .folder:
+        case .drawer, .folder, .capsule:
             return false
         }
     }
@@ -1445,6 +1587,7 @@ final class DragController: ObservableObject {
         if flight == nil {
             convertedChipID = nil
             clearStripClaims()
+            clearCapsuleSession()
             setStripSlotCollapsed(false)
             lastKnownSlotAnchor = nil
         }
@@ -1472,6 +1615,7 @@ final class DragController: ObservableObject {
             // 每次都会闪一下，正是 owner 报的「点击图标隔壁的图标会有上下的重影」在快速点击下的形态。
             // 悬停同样按住到指针再动：这条路的指针也压在刚显形的卡上。
             if let released { beginHoverHold(for: released) }
+            if released?.source == .capsule { hideCarrierInSlotRevealCommit(stoppingFlight: true) }
             retireCarrierAfterHandoff()
             return
         }
@@ -2048,7 +2192,9 @@ final class DragController: ObservableObject {
         let timer = Timer(timeInterval: 0.08, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.draggingPayload != nil else { return }
-                if NSEvent.pressedMouseButtons == 0 { self.endDrag() }
+                if NSEvent.pressedMouseButtons == 0 {
+                    self.endDrag(at: self.draggingPayload?.source == .capsule ? NSEvent.mouseLocation : nil)
+                }
             }
         }
         timer.tolerance = 0.02

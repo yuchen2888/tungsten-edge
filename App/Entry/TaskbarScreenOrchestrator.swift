@@ -23,6 +23,8 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
 
     private(set) var units: [Unit] = []
     let dragController: DragController
+    /// One for every unit's taskbar: shared strip items and per-screen invalidation.
+    let stripRefreshHub: StripRefreshHub
     /// 常驻面板的私有空间宿主：整个进程一个（两块屏共用一个空间即可，实测各面板只在自己的屏上显示）。
     let overlaySpaceHost = OverlaySpaceHost.make()
 
@@ -54,6 +56,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     private var started = false
     private var isSuspended = false
     private var placementSubscription: AnyCancellable?
+    private var multiDisplayExcludedSubscription: AnyCancellable?
     private var fullscreenIntentEnabledSubscription: AnyCancellable?
     private var fullscreenIntentMonitor: FullscreenIntentMonitor?
     private var perDisplaySeedController: TaskbarPerDisplaySeedController?
@@ -113,7 +116,8 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         self.displayTopologyStore = displayTopologyStore
         self.topologySnapshotProvider = topologySnapshotProvider
         self.seedRetryScheduler = seedRetryScheduler
-        self.dragController = DragController(
+        displayTopologyStore.updateMultiDisplayExclusions(settingsStore.multiDisplayExcludedDisplayUUIDs)
+        let dragController = DragController(
             drawerStore: drawerStore,
             messagingStore: messagingStore,
             membershipController: appMembershipController,
@@ -123,6 +127,14 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             screensProvider: { NSScreen.screens },
             // 松在胶囊上收纳时图标吸进这里（鼠标所在屏那个单元的胶囊可视帧）。
             stashTargetProvider: { [weak dragHost] in dragHost?.stashTargetFrame }
+        )
+        self.dragController = dragController
+        self.stripRefreshHub = StripRefreshHub(
+            runtime: runtime,
+            messagingStore: messagingStore,
+            settingsStore: settingsStore,
+            displayTopologyStore: displayTopologyStore,
+            dragController: dragController
         )
         super.init()
         dragHost.owner = self
@@ -204,6 +216,19 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
                 )
                 self.reconcileHoverMouseMonitors()
             }
+        multiDisplayExcludedSubscription = settingsStore.$multiDisplayExcludedDisplayUUIDs
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] excluded in
+                guard let self else { return }
+                self.displayTopologyStore.updateMultiDisplayExclusions(excluded)
+                self.rebuildUnits(
+                    reason: "multi-display-screens",
+                    connectedKeys: self.displayTopologyStore.latestSnapshot.identifiedDisplayUUIDs
+                )
+                self.reconcileHoverMouseMonitors()
+            }
         fullscreenIntentEnabledSubscription = settingsStore.$fullscreenIntentEnabled
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -236,6 +261,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         perDisplaySeedController?.cancel()
         perDisplaySeedController = nil
         placementSubscription = nil
+        multiDisplayExcludedSubscription = nil
         fullscreenIntentEnabledSubscription = nil
         NotificationCenter.default.removeObserver(self)
     }
@@ -256,11 +282,15 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         endLayoutSession()
         let desired = TaskbarDisplaySet.desiredUnitKeys(
             placement: settingsStore.taskbarScreenPlacement,
-            connectedKeys: connectedKeys
+            connectedKeys: connectedKeys,
+            excludedMultiDisplayKeys: settingsStore.multiDisplayExcludedDisplayUUIDs
         )
         let current = units.map(\.key)
         guard desired != current else { return }
         let desiredSet = Set(desired.map { $0 ?? "" })
+        if units.contains(where: { !desiredSet.contains($0.key ?? "") }) {
+            dragController.cancelDrag()
+        }
         var survivors: [String?: Unit] = [:]
         for unit in units {
             if desiredSet.contains(unit.key ?? "") {
@@ -295,7 +325,8 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             keptAppStore: keptAppStore,
             runningApplicationStore: runningApplicationStore,
             appMembershipController: appMembershipController,
-            displayTopologyStore: displayTopologyStore
+            displayTopologyStore: displayTopologyStore,
+            stripRefreshHub: stripRefreshHub
         )
         coordinator.onAddFolder = onAddFolder
         coordinator.onRequestTaskbarMenu = onRequestTaskbarMenu
@@ -460,15 +491,19 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         dragController.onDrawerToStripCompleted = { [weak self] _ in
             self?.units.forEach { $0.coordinator.closeDrawerAfterAction() }
         }
-        dragController.onCapsuleStashWillAdd = { [drawerOrderStore] bundleID in
-            drawerOrderStore.moveToFront([bundleID])
-        }
         // 跨屏投放（③④）：卡松在另一块屏的任务条上 → 窗口搬到那块屏（只搬不置前）/ 无窗口图标改住那块屏。
         // 载体面板每屏一块、常驻最上层；任务条钉进私有空间后桌面空间的窗口不论 level 都被压在它下面，
         // 载体也得钉进同一空间（理由见 `DragController.pinCarrierWindows`）。
         dragController.pinCarrierWindows = { [weak self] numbers in
             guard let host = self?.overlaySpaceHost else { return }
             _ = host.pin(windowNumbers: numbers)
+        }
+        dragController.displayUUIDForLocation = { point in
+            NSScreen.screens.first(where: { $0.frame.contains(point) })
+                .flatMap { DisplayIdentity.uuidString(for: $0) }
+        }
+        dragController.activeStripDisplayUUIDsProvider = { [weak self] in
+            Set(self?.units.compactMap(\.key) ?? [])
         }
         dragController.onCrossStripDrop = { [runtime] payload, displayUUID in
             runtime.handleCrossStripDrop(payload: payload, toDisplayUUID: displayUUID)
@@ -494,10 +529,22 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             onIntent: { [weak self] request in
                 self?.units.forEach { $0.coordinator.beginFullscreenIntent(request) }
             },
-            // 空间切换按显示器发生：tap 已定位到那块屏，路由给它的单元；找不到就按鼠标所在屏兜底。
+            // 空间切换按显示器发生：多屏模式只路由给对应单元（停用屏直接忽略）；单屏模式保留兜底。
             onSpaceSwitchIntent: { [weak self] direction, displayUUID in
                 guard let self else { return }
-                let target = self.unit(forDisplayUUID: displayUUID) ?? self.unitContainingMouse() ?? self.units.first
+                let target: Unit?
+                switch TaskbarDisplaySet.spaceSwitchTarget(
+                    displayUUID: displayUUID,
+                    placement: self.settingsStore.taskbarScreenPlacement,
+                    unitKeys: self.units.map(\.key)
+                ) {
+                case .unit(let key):
+                    target = self.unit(forDisplayUUID: key)
+                case .singleUnitFallback:
+                    target = self.unitContainingMouse() ?? self.units.first
+                case .ignore:
+                    target = nil
+                }
                 target?.coordinator.beginFullscreenSpaceIntent(direction: direction)
             },
             onContextChange: { [weak self] change in

@@ -1,6 +1,208 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "A dragged file arrived as a temporary copy; the original file was used instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dragged file arrived as a temporary copy; the original file was used instead"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖来的文件是临时副本，已改用原文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖入的檔案是暫存副本，已改用原始檔案"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグしたファイルが一時コピーとして届いたため、元のファイルを使用しました"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine gezogene Datei kam als temporäre Kopie an; stattdessen wurde die Originaldatei verwendet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier glissé est arrivé sous forme de copie temporaire ; le fichier d’origine a été utilisé à la place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo arrastrado llegó como copia temporal; se usó el archivo original en su lugar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo arrastrado llegó como copia temporal; se usó el archivo original en su lugar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo arrastado chegou como cópia temporária; o arquivo original foi usado no lugar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ficheiro arrastado chegou como cópia temporária; foi usado o ficheiro original em seu lugar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file trascinato è arrivato come copia temporanea; è stato usato il file originale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그한 파일이 임시 사본으로 전달되어 원본 파일을 대신 사용했습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащенный файл пришёл как временная копия; вместо неё использован исходный файл"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüklenen bir dosya geçici kopya olarak geldi; bunun yerine özgün dosya kullanıldı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खींची गई फ़ाइल एक अस्थायी कॉपी के रूप में आई; उसकी जगह मूल फ़ाइल का उपयोग किया गया"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp được kéo đến dưới dạng bản sao tạm thời; đã dùng tệp gốc thay thế"
+          }
+        }
+      }
+    },
+    "A file dropped on the taskbar couldn't be handled and was left where it was": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file dropped on the taskbar couldn't be handled and was left where it was"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到任务条上的文件没能处理，原样留在原处"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到工作列上的檔案無法處理，已留在原處"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクバーにドロップしたファイルを処理できなかったため、元の場所に残しました"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine auf die Taskleiste gezogene Datei konnte nicht verarbeitet werden und blieb an ihrem Ort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier déposé sur la barre des tâches n’a pas pu être traité et est resté à son emplacement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo soltado en la barra de tareas no se pudo procesar y se quedó donde estaba"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo soltado en la barra de tareas no se pudo procesar y se quedó donde estaba"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo solto na barra de tarefas não pôde ser processado e ficou onde estava"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ficheiro largado na barra de tarefas não pôde ser processado e ficou onde estava"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file rilasciato sulla barra delle applicazioni non è stato gestito ed è rimasto dov’era"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 표시줄에 놓은 파일을 처리하지 못해 원래 위치에 그대로 두었습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл, перетащенный на панель задач, не удалось обработать, и он остался на месте"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev çubuğuna bırakılan bir dosya işlenemedi ve olduğu yerde bırakıldı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टास्कबार पर छोड़ी गई फ़ाइल को संभाला नहीं जा सका और वह अपनी जगह पर ही रही"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể xử lý tệp được thả lên thanh tác vụ nên tệp vẫn ở nguyên chỗ cũ"
+          }
+        }
+      }
+    },
     "A maximized window couldn't be kept clear of the taskbar, so adjusting it was paused": {
       "extractionState": "manual",
       "localizations": {
@@ -708,6 +910,814 @@
         }
       }
     },
+    "Diagnostics & Event Log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics & Event Log"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断与运行记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷與事件記錄"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断とイベントログ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnose & Ereignisprotokoll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics et journal des événements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico y registro de eventos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico y registro de eventos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico e registro de eventos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico e registo de eventos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostica e registro eventi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진단 및 이벤트 로그"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диагностика и журнал событий"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanılama ve Olay Günlüğü"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निदान और ईवेंट लॉग"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chẩn đoán & Nhật ký sự kiện"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूर्ण"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全螢幕"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルスクリーン"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollbild"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plein écran"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla completa"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla completa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tela Cheia"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecrã completo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schermo intero"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 화면"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полноэкранный режим"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam Ekran"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ुल स्क्रीन"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn màn hình"
+          }
+        }
+      }
+    },
+    "Keeps maximized or bottom-touching windows above the taskbar so the bar doesn’t cover their bottom edge. If you use a window-tiling tool, you can turn this off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps maximized or bottom-touching windows above the taskbar so the bar doesn’t cover their bottom edge. If you use a window-tiling tool, you can turn this off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将最大化或贴近屏幕底部的窗口抬高到 Dock 栏上方，避免底边被遮挡。如果你在使用窗口平铺工具，可以关闭此项。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將最大化或貼近螢幕底部的視窗抬高至 Dock 上方，避免底邊被遮擋。若您使用視窗平鋪工具，可關閉此選項。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大化または画面下端に接するウィンドウをタスクバーより上に保ち、下端が隠れないようにします。ウィンドウタイリングツールをお使いの場合はオフにできます。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hält maximierte oder den unteren Bildschirmrand berührende Fenster über der Taskleiste, damit ihr unterer Rand nicht verdeckt wird. Bei Verwendung eines Window-Tiling-Tools können Sie dies deaktivieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintient les fenêtres agrandies ou touchant le bas de l’écran au-dessus de la barre des tâches afin que leur bord inférieur ne soit pas masqué. Si vous utilisez un outil de mosaïque de fenêtres, vous pouvez désactiver cette option."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene las ventanas maximizadas o que tocan el borde inferior por encima de la barra de tareas para que no cubra su parte inferior. Si usas una herramienta de organización en mosaico, puedes desactivar esta opción."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene las ventanas maximizadas o que tocan el borde inferior por encima de la barra de tareas para que no cubra su parte inferior. Si usas una herramienta de mosaico de ventanas, puedes desactivar esta opción."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém janelas maximizadas ou que tocam a parte inferior acima da barra de tarefas para que a barra não cubra a borda inferior. Se você usa uma ferramenta de organização em mosaico, pode desativar esta opção."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém as janelas maximizadas ou que tocam na parte inferior acima da barra de tarefas para que a barra não cubra a margem inferior. Se utilizar uma ferramenta de organização em mosaico, pode desativar esta opção."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene le finestre ingrandite o a contatto con il bordo inferiore sopra la barra delle applicazioni per non coprirne il bordo inferiore. Se usi uno strumento di affiancamento finestre, puoi disattivare questa opzione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대화되었거나 화면 하단에 닿는 창을 작업 표시줄 위로 유지하여 아래쪽 가장자리가 가려지지 않게 합니다. 창 타일링 도구를 사용 중이라면 이 옵션을 끌 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживает развёрнутые или касающиеся нижнего края экрана окна над панелью задач, чтобы она не перекрывала их нижнюю границу. Если вы используете утилиту для тайлинга окон, этот параметр можно отключить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Büyütülmüş veya alt kenara değen pencereleri görev çubuğunun üzerinde tutarak alt kenarlarının kapanmasını önler. Pencere döşeme aracı kullanıyorsanız bunu kapatabilirsiniz."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अधिकतम किए गए या नीचे से सटे विंडो को टास्कबार के ऊपर रखता है ताकि बार उनका निचला किनारा न ढके। यदि आप विंडो-टाइलिंग टूल उपयोग करते हैं, तो इसे बंद कर सकते हैं।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ các cửa sổ phóng to hoặc chạm cạnh dưới nằm phía trên thanh tác vụ để không bị che cạnh dưới. Nếu bạn dùng công cụ xếp cửa sổ tự động, có thể tắt tùy chọn này."
+          }
+        }
+      }
+    },
+    "Label style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签样式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標籤樣式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ラベルのスタイル"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschriftungsstil"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style des titres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de etiqueta"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de etiqueta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo do rótulo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo da etiqueta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stile delle etichette"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레이블 스타일"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стиль названий"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiket stili"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लेबल शैली"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểu nhãn"
+          }
+        }
+      }
+    },
+    "Fit to title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit to title"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按标题长度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按標題長度"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルに合わせる"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Titel anpassen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuster au titre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar al título"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar al título"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar ao título"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar ao título"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adatta al titolo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제목에 맞춤"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По длине названия"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlığa göre"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक के अनुसार"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa với tiêu đề"
+          }
+        }
+      }
+    },
+    "Fixed width": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed width"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统一宽度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定寬度"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幅を固定"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feste Breite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur fixe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho fijo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho fijo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura fixa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura fixa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza fissa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너비 고정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фиксированная ширина"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabit genişlik"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तय चौड़ाई"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ rộng cố định"
+          }
+        }
+      }
+    },
+    "Icon only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅圖示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンのみ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Symbol"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône seule"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo icono"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo icono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente ícone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas ícone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo icona"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘만"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только значок"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca simge"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "केवल आइकन"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ biểu tượng"
+          }
+        }
+      }
+    },
     "Large": {
       "comment": "状态栏菜单 · Dock 栏大小",
       "localizations": {
@@ -805,6 +1815,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lớn"
+          }
+        }
+      }
+    },
+    "None in the last two weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None in the last two weeks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近两周无记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近兩週無記錄"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去 2 週間は記録なし"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine in den letzten zwei Wochen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun au cours des deux dernières semaines"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno en las últimas dos semanas"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno en las últimas dos semanas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum nas últimas duas semanas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum nas últimas duas semanas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno nelle ultime due settimane"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 2주간 기록 없음"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За последние две недели записей нет"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son iki haftada kayıt yok"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछले दो हफ़्तों में कोई नहीं"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có trong hai tuần qua"
           }
         }
       }
@@ -910,103 +2021,204 @@
         }
       }
     },
-    "Single-display mode": {
-      "comment": "单/多屏模式子菜单 · 第一组标题（跟随栏 / 固定在某屏）",
+    "Pending approval in System Settings.": {
+      "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单屏模式"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Single-display mode"
+            "value": "Pending approval in System Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待在系统设置中批准。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "單螢幕模式"
+            "value": "等待在「系統設定」中核准。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "シングルディスプレイモード"
+            "value": "システム設定での承認待ちです。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einzelbildschirmmodus"
+            "value": "Genehmigung in den Systemeinstellungen ausstehend."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mode écran unique"
+            "value": "En attente d’approbation dans Réglages Système."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modo de pantalla única"
+            "value": "Pendiente de aprobación en Ajustes del Sistema."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modo de pantalla única"
+            "value": "Pendiente de aprobación en Configuración del Sistema."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tela única"
+            "value": "Aguardando aprovação nos Ajustes do Sistema."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modo de monitor único"
+            "value": "A aguardar aprovação nas Definições do Sistema."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modalità schermo singolo"
+            "value": "In attesa di approvazione in Impostazioni di Sistema."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "단일 디스플레이 모드"
+            "value": "시스템 설정에서 승인을 기다리는 중입니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Режим одного дисплея"
+            "value": "Ожидает подтверждения в Системных настройках."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tek ekran modu"
+            "value": "Sistem Ayarları’nda onay bekleniyor."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सिंगल-डिस्प्ले मोड"
+            "value": "सिस्टम सेटिंग्ज़ में स्वीकृति की प्रतीक्षा है।"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chế độ một màn hình"
+            "value": "Đang chờ phê duyệt trong Cài đặt hệ thống."
+          }
+        }
+      }
+    },
+    "Displays": {
+      "comment": "单/多屏模式子菜单 · 第一组标题（跟随栏 / 固定在某屏）",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示屏幕"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示器"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスプレイ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrans"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantallas"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantallas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitores"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitores"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schermi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스플레이"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мониторы"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranlar"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिस्प्ले"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Màn hình"
           }
         }
       }
@@ -4835,6 +6047,107 @@
         }
       }
     },
+    "Brand": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brand"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品牌"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランド"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marke"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜드"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бренд"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marka"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्रांड"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thương hiệu"
+          }
+        }
+      }
+    },
     "Bug Report": {
       "comment": "设置窗口 · 反馈 · 类型单选",
       "localizations": {
@@ -6543,6 +7856,107 @@
         }
       }
     },
+    "Choose a PNG or a static SVG. A plain background works best.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a PNG or a static SVG. A plain background works best."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择 PNG 或静态 SVG。纯色或透明背景效果更好。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選擇 PNG 或靜態 SVG。純色或透明背景的效果較好。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PNG または静的 SVG を選んでください。単色か透明の背景が適しています。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine PNG- oder statische SVG-Datei. Ein einfarbiger oder transparenter Hintergrund eignet sich am besten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un PNG ou un SVG statique. Un fond uni ou transparent donne de meilleurs résultats."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un PNG o un SVG estático. Es preferible un fondo liso o transparente."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un PNG o un SVG estático. Un fondo liso o transparente da mejores resultados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um PNG ou SVG estático. Um fundo liso ou transparente funciona melhor."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um PNG ou SVG estático. Um fundo liso ou transparente dá melhores resultados."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un PNG o un SVG statico. È preferibile uno sfondo uniforme o trasparente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PNG 또는 정적 SVG를 선택하세요. 단색 또는 투명 배경이 가장 좋습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите PNG или статический SVG. Лучше всего подойдёт однотонный или прозрачный фон."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir PNG veya statik SVG seçin. Düz ya da şeffaf arka plan en iyi sonucu verir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PNG या स्थिर SVG चुनें। सादी या पारदर्शी पृष्ठभूमि सबसे अच्छी रहती है।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn PNG hoặc SVG tĩnh. Nền trơn hoặc trong suốt cho kết quả tốt nhất."
+          }
+        }
+      }
+    },
     "Clear Shelf": {
       "localizations": {
         "zh-Hans": {
@@ -6639,6 +8053,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dọn sạch Kệ"
+          }
+        }
+      }
+    },
+    "Clicking the drawer icon always opens the drawer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicking the drawer icon always opens the drawer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点抽屉图标总是展开抽屉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下抽屜圖像一律展開抽屜"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロワーアイコンのクリックで常にドロワーを開く"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klick auf das Schubladensymbol öffnet immer die Schublade"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquer sur l’icône du tiroir ouvre toujours le tiroir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer clic en el icono del cajón siempre abre el cajón"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer clic en el ícono del cajón siempre abre el cajón"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicar no ícone da gaveta sempre abre a gaveta"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicar no ícone da gaveta abre sempre a gaveta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fare clic sull’icona del cassetto apre sempre il cassetto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서랍 아이콘을 클릭하면 항상 서랍 열기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажатие на значок ящика всегда открывает ящик"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekmece simgesini tıklamak çekmeceyi her zaman açar"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ड्रॉअर आइकन पर क्लिक करने से हमेशा ड्रॉअर खुलता है"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm vào biểu tượng ngăn kéo luôn mở ngăn kéo"
           }
         }
       }
@@ -7345,6 +8860,208 @@
         }
       }
     },
+    "Could Not Import Icon": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could Not Import Icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法导入图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法匯入圖像"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを読み込めませんでした"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol konnte nicht importiert werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’importer l’icône"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido importar el icono"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo importar el ícono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível importar o ícone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível importar o ícone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile importare l’icona"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘을 가져올 수 없음"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось импортировать значок"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simge İçe Aktarılamadı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन इंपोर्ट नहीं हो सका"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể nhập biểu tượng"
+          }
+        }
+      }
+    },
+    "Could Not Remove Icon": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could Not Remove Icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移除图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移除圖像"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを削除できませんでした"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol konnte nicht entfernt werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de retirer l’icône"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar el icono"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo quitar el ícono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível remover o ícone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível remover o ícone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile rimuovere l’icona"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘을 제거할 수 없음"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить значок"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simge Kaldırılamadı"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन हटाया नहीं जा सका"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể xóa biểu tượng"
+          }
+        }
+      }
+    },
     "Couldn’t Activate": {
       "localizations": {
         "zh-Hans": {
@@ -7847,6 +9564,107 @@
         }
       }
     },
+    "Couldn’t read the Dock’s wake delay. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the Dock’s wake delay. Try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取系统 Dock 的唤醒时间，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取Dock的喚醒時間。請再試一次。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockの呼び出し時間を読み取れませんでした。もう一度お試しください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Weckverzögerung des Docks konnte nicht gelesen werden. Versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le délai de réveil du Dock. Réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer la demora para despertar el Dock. Inténtalo de nuevo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la demora para despertar el Dock. Vuelve a intentarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o atraso para despertar o Dock. Tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o atraso para reativar a Dock. Tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere il ritardo di risveglio del Dock. Riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock의 깨우기 지연을 읽을 수 없습니다. 다시 시도하십시오."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать задержку пробуждения Dock. Повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock’un uyandırma gecikmesi okunamadı. Yeniden deneyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock को जगाने में देरी की सेटिंग पढ़ी नहीं जा सकी। फिर कोशिश करें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được độ trễ đánh thức Dock. Hãy thử lại."
+          }
+        }
+      }
+    },
     "Couldn’t start a new instance of Tungsten Edge: %@\n\nYou can click Retry, or quit and open it manually from your Applications folder.": {
       "comment": "%@ 是系统返回的错误描述",
       "localizations": {
@@ -8048,73 +9866,73 @@
         }
       }
     },
-    "Customization": {
-      "extractionState": "manual",
+    "Custom": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Customization"
+            "value": "Custom"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "深度自定"
+            "value": "自定义"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "深度自訂"
+            "value": "自訂"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カスタマイズ"
+            "value": "カスタム"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anpassung"
+            "value": "Individuell"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personnalisation"
+            "value": "Personnalisée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personalización"
+            "value": "Personalizado"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personalización"
+            "value": "Personalizado"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personalização"
+            "value": "Personalizado"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personalização"
+            "value": "Personalizado"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personalizzazione"
+            "value": "Personalizzata"
           }
         },
         "ko": {
@@ -8126,25 +9944,126 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Настройка"
+            "value": "Свой"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Özelleştirme"
+            "value": "Özel"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अनुकूलन"
+            "value": "कस्टम"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tùy chỉnh"
+          }
+        }
+      }
+    },
+    "Custom Icon Options": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Icon Options"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义图标选项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂圖像選項"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタムアイコンのオプション"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen für das eigene Symbol"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options de l’icône personnalisée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones del icono personalizado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones del ícono personalizado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções do ícone personalizado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções do ícone personalizado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni dell’icona personalizzata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 설정 아이콘 옵션"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметры своего значка"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel Simge Seçenekleri"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कस्टम आइकन के विकल्प"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chọn biểu tượng tùy chỉnh"
           }
         }
       }
@@ -8752,208 +10671,6 @@
         }
       }
     },
-    "Diagnostic Report": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostic Report"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "诊断报告"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "診斷報告"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "診断レポート"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnosebericht"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rapport de diagnostic"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Informe de diagnóstico"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Informe de diagnóstico"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relatório de diagnóstico"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relatório de diagnóstico"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rapporto diagnostico"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "진단 보고서"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диагностический отчёт"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tanılama Raporu"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "निदान रिपोर्ट"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Báo cáo chẩn đoán"
-          }
-        }
-      }
-    },
-    "Diagnostics": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostics"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "诊断"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "診斷"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "診断"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnose"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostic"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostica"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "진단"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диагностика"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tanılama"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "निदान"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chẩn đoán"
-          }
-        }
-      }
-    },
     "Display as": {
       "localizations": {
         "zh-Hans": {
@@ -9150,6 +10867,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cài đặt Dock…"
+          }
+        }
+      }
+    },
+    "Dock settings are already being changed. Try again in a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock settings are already being changed. Try again in a moment."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更改系统 Dock 设置，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更改Dock設定，請稍後再試。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockの設定を変更中です。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dock-Einstellungen werden bereits geändert. Versuche es gleich noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages du Dock sont déjà en cours de modification. Réessayez dans un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se están cambiando los ajustes del Dock. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se está cambiando la configuración del Dock. Vuelve a intentarlo en un momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ajustes do Dock já estão sendo alterados. Tente novamente em instantes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As definições da Dock já estão a ser alteradas. Tente novamente dentro de instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È già in corso una modifica delle impostazioni del Dock. Riprova tra poco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 Dock 설정을 변경하는 중입니다. 잠시 후 다시 시도하십시오."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки Dock уже изменяются. Повторите попытку чуть позже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock ayarları zaten değiştiriliyor. Biraz sonra yeniden deneyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock की सेटिंग्स पहले से बदली जा रही हैं। थोड़ी देर बाद फिर कोशिश करें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt Dock đang được thay đổi. Hãy thử lại sau giây lát."
           }
         }
       }
@@ -11062,107 +12880,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finder tạm thời không khả dụng"
-          }
-        }
-      }
-    },
-    "Fixed window label width": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixed window label width"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "固定窗口标签宽度"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "固定視窗標籤寬度"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウインドウラベルの幅を固定"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feste Breite für Fenstertitel"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Largeur fixe des titres de fenêtres"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ancho fijo de las etiquetas de ventana"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ancho fijo de las etiquetas de ventana"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Largura fixa dos rótulos de janela"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Largura fixa das etiquetas de janela"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Larghezza fissa delle etichette delle finestre"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "윈도우 레이블 너비 고정"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фиксированная ширина названий окон"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sabit pencere etiketi genişliği"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "विंडो लेबल की चौड़ाई तय रखें"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cố định độ rộng nhãn cửa sổ"
           }
         }
       }
@@ -13880,102 +15597,102 @@
         }
       }
     },
-    "Avoid Taskbar": {
+    "Active Bar": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大化避让"
+            "value": "焦点横条"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avoid Taskbar"
+            "value": "Active Bar"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大化避開"
+            "value": "焦點橫條"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タスクバーを避ける"
+            "value": "アクティブバー"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taskleiste freihalten"
+            "value": "Aktiver Balken"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Éviter la barre"
+            "value": "Barre active"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evitar la barra"
+            "value": "Barra activa"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evitar la barra"
+            "value": "Barra activa"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evitar a barra"
+            "value": "Barra ativa"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evitar a barra"
+            "value": "Barra ativa"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evita la barra"
+            "value": "Barra attiva"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "작업 표시줄 피하기"
+            "value": "활성 막대"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не перекрывать панель"
+            "value": "Активная полоска"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çubuğu kapatma"
+            "value": "Etkin çubuk"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "टास्कबार से बचें"
+            "value": "सक्रिय पट्टी"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tránh thanh tác vụ"
+            "value": "Thanh hoạt động"
           }
         }
       }
@@ -14779,6 +16496,309 @@
           "stringUnit": {
             "state": "translated",
             "value": "Danh sách"
+          }
+        }
+      }
+    },
+    "Long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较长"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長い"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lang"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lungo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길게"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Длиннее"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzun"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लंबा"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dài"
+          }
+        }
+      }
+    },
+    "Maximum window label width": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum window label width"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口标签最大宽度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗標籤最大寬度"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウラベルの最大幅"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximale Breite der Fenstertitel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur maximale des titres de fenêtres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho máximo de las etiquetas de ventana"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho máximo de las etiquetas de ventana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura máxima dos rótulos de janela"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura máxima das etiquetas de janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza massima delle etichette delle finestre"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 레이블 최대 너비"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Максимальная ширина названий окон"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maksimum pencere etiketi genişliği"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विंडो लेबल की अधिकतम चौड़ाई"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ rộng tối đa của nhãn cửa sổ"
+          }
+        }
+      }
+    },
+    "Menu Bar Icon": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Bar Icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单栏图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選單列圖像"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーアイコン"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüleistensymbol"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône de la barre des menus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de la barra de menús"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícono de la barra de menús"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone da barra de menus"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone da barra de menus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icona della barra dei menu"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 막대 아이콘"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значок в строке меню"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü Çubuğu Simgesi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेनू बार आइकन"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biểu tượng thanh menu"
           }
         }
       }
@@ -15990,6 +18010,410 @@
         }
       }
     },
+    "Turn off Dock icon bounce alerts (keeps the hidden Dock from popping up; notifications still work)": {
+      "comment": "首次引导第四个勾选项，写 com.apple.dock no-bouncing = true。前半句说关掉的是什么（代价），括号说为什么关、通知不受影响。只管求关注弹跳，不管启动弹跳。",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off Dock icon bounce alerts (keeps the hidden Dock from popping up; notifications still work)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭系统 Dock 图标的跳动提醒（藏起的 Dock 不再被顶出来，通知照常）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉Dock圖像的跳動提醒（隱藏的Dock不再被頂出來，通知照常）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockアイコンのバウンド通知をオフにする（隠したDockが飛び出さなくなる。通知はそのまま）"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hüpfende Dock-Symbole als Hinweis ausschalten (das ausgeblendete Dock taucht nicht mehr auf; Mitteilungen bleiben)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les rebonds d’alerte des icônes du Dock (le Dock masqué ne surgit plus ; les notifications restent actives)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar los rebotes de aviso de los iconos del Dock (el Dock oculto ya no aparece; las notificaciones siguen funcionando)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar los rebotes de aviso de los íconos del Dock (el Dock oculto ya no aparece; las notificaciones siguen funcionando)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar os pulos de alerta dos ícones do Dock (o Dock oculto não aparece mais; as notificações continuam funcionando)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar os saltos de alerta dos ícones da Dock (a Dock oculta deixa de aparecer; as notificações continuam a funcionar)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva i rimbalzi di avviso delle icone del Dock (il Dock nascosto non compare più; le notifiche funzionano come prima)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock 아이콘 튀어 오르기 알림 끄기(가려 둔 Dock이 튀어나오지 않음, 알림은 그대로)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить подпрыгивание значков в Dock (скрытый Dock больше не выскакивает; уведомления работают)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock simgelerinin uyarı için zıplamasını kapat (gizli Dock artık açılmaz; bildirimler çalışmaya devam eder)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock आइकॉन का उछलकर ध्यान दिलाना बंद करें (छिपा Dock अब ऊपर नहीं आएगा; सूचनाएँ पहले जैसी मिलती रहेंगी)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt hiệu ứng nảy báo hiệu của biểu tượng trong Dock (Dock đã ẩn sẽ không bật lên nữa; thông báo vẫn hoạt động bình thường)"
+          }
+        }
+      }
+    },
+    "View and copy a local diagnostic report, or check the last two weeks of events.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View and copy a local diagnostic report, or check the last two weeks of events."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看并复制本机诊断报告，或查看近两周运行记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視並複製本機診斷報告，或查看近兩週事件記錄。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルの診断レポートを表示・コピーしたり、過去 2 週間のイベントを確認したりできます。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalen Diagnosebericht anzeigen und kopieren oder Ereignisse der letzten zwei Wochen prüfen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher et copier un rapport de diagnostic local, ou consulter les événements des deux dernières semaines."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta y copia un informe de diagnóstico local, o revisa los eventos de las últimas dos semanas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta y copia un informe de diagnóstico local, o revisa los eventos de las últimas dos semanas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualize e copie um relatório de diagnóstico local ou confira os eventos das últimas duas semanas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja e copie um relatório de diagnóstico local ou consulte os eventos das últimas duas semanas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizza e copia un report diagnostico locale oppure controlla gli eventi delle ultime due settimane."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 진단 리포트를 보고 복사하거나 최근 2주간의 이벤트를 확인합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотрите и скопируйте локальный отчёт диагностики или проверьте события за последние две недели."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel tanılama raporunu görüntüleyip kopyalayın veya son iki haftanın olaylarını inceleyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानीय निदान रिपोर्ट देखें और कॉपी करें, या पिछले दो हफ़्तों की घटनाएँ जाँचें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem và sao chép báo cáo chẩn đoán cục bộ, hoặc kiểm tra sự kiện trong hai tuần qua."
+          }
+        }
+      }
+    },
+    "View…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視⋯"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizar…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보기…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотреть…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görüntüle…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "देखें…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem…"
+          }
+        }
+      }
+    },
+    "When off, clicking an app icon in the drawer preview opens that app directly; when on, clicking the drawer area always expands the drawer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When off, clicking an app icon in the drawer preview opens that app directly; when on, clicking the drawer area always expands the drawer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭时，点击抽屉预览里的应用图标会直接打开该应用；开启后，点击抽屉区域总是展开抽屉。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉時，點擊抽屜預覽中的應用程式圖示會直接打開該應用程式；開啟後，點擊抽屜區域總是展開抽屜。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフのときは、引き出しプレビュー内のアプリアイコンをクリックするとそのアプリを直接開きます。オンにすると、引き出し領域のクリックで常に引き出しを展開します。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist diese Option aus, öffnet ein Klick auf ein App-Symbol in der Schubladen-Vorschau die App direkt; ist sie ein, erweitert ein Klick auf die Schublade diese immer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorsqu’elle est désactivée, cliquer sur l’icône d’une app dans l’aperçu du tiroir ouvre directement cette app ; lorsqu’elle est activée, cliquer sur la zone du tiroir déploie toujours le tiroir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está desactivada, al hacer clic en el icono de una app en la vista previa del cajón se abre esa app directamente; si está activada, al hacer clic en el área del cajón siempre se despliega."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está desactivada, al hacer clic en el ícono de una app en la vista previa del cajón se abre esa app directamente; si está activada, al hacer clic en el área del cajón siempre se despliega."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando desativado, clicar no ícone de um app na pré-visualização da gaveta abre o app diretamente; quando ativado, clicar na área da gaveta sempre expande a gaveta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando desativado, clicar no ícone de uma app na pré-visualização da gaveta abre essa app diretamente; quando ativado, clicar na área da gaveta expande sempre a gaveta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando è disattivata, fare clic sull’icona di un’app nell’anteprima del cassetto apre direttamente l’app; quando è attiva, fare clic sull’area del cassetto lo espande sempre."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끄면 서랍 미리보기의 앱 아이콘을 클릭할 때 해당 앱이 바로 열리며, 켜면 서랍 영역을 클릭할 때 항상 서랍이 펼쳐집니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда выключено, нажатие на значок приложения в предпросмотре ящика сразу открывает его; когда включено, нажатие на область ящика всегда раскрывает ящик."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalıyken çekmece önizlemesindeki bir uygulama simgesine tıklamak o uygulamayı doğrudan açar; açıkken çekmece alanına tıklamak her zaman çekmeceyi genişletir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद होने पर, ड्रॉअर प्रीव्यू में ऐप आइकन पर क्लिक करने से वह ऐप सीधे खुल जाता है; चालू होने पर, ड्रॉअर क्षेत्र पर क्लिक करने से हमेशा ड्रॉअर खुलता है।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi tắt, nhấp vào biểu tượng ứng dụng trong phần xem trước ngăn kéo sẽ mở trực tiếp ứng dụng đó; khi bật, nhấp vào vùng ngăn kéo sẽ luôn mở rộng ngăn kéo."
+          }
+        }
+      }
+    },
     "You can’t eject “%@” because it’s in use.": {
       "localizations": {
         "zh-Hans": {
@@ -16202,7 +18626,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "窄"
+            "value": "较窄"
           }
         },
         "zh-Hant": {
@@ -16893,6 +19317,107 @@
         }
       }
     },
+    "No clear shape was found. Try a high-contrast icon on a plain or transparent background.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No clear shape was found. Try a high-contrast icon on a plain or transparent background."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能从图片里识别出清晰的图形。请试试主体与纯色背景反差更大的图片，或换一张透明背景的图。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法辨識清楚的圖形。請試用主體與純色背景對比更強的圖片，或換成透明背景。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はっきりした形を検出できませんでした。単色か透明の背景に、コントラストの高いアイコンを使ってください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine klare Form erkannt. Versuche ein kontrastreiches Symbol auf einfarbigem oder transparentem Hintergrund."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune forme nette n’a été détectée. Essayez une icône contrastée sur un fond uni ou transparent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha detectado una forma clara. Prueba un icono de alto contraste sobre un fondo liso o transparente."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se detectó una forma clara. Prueba un ícono de alto contraste sobre un fondo liso o transparente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi encontrada uma forma nítida. Tente um ícone de alto contraste com fundo liso ou transparente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi detetada uma forma nítida. Experimente um ícone de alto contraste sobre fundo liso ou transparente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stata rilevata una forma chiara. Prova un’icona ad alto contrasto su uno sfondo uniforme o trasparente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뚜렷한 모양을 찾지 못했습니다. 단색 또는 투명 배경에서 대비가 높은 아이콘을 사용해 보세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чёткий силуэт не найден. Попробуйте значок с высоким контрастом на однотонном или прозрачном фоне."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirgin bir şekil bulunamadı. Düz veya şeffaf arka planda yüksek kontrastlı bir simge deneyin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई साफ़ आकार नहीं मिला। सादी या पारदर्शी पृष्ठभूमि वाला ज़्यादा कॉन्ट्रास्ट का आइकन आज़माएँ।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy hình dạng rõ ràng. Hãy thử biểu tượng có độ tương phản cao trên nền trơn hoặc trong suốt."
+          }
+        }
+      }
+    },
     "Not Now": {
       "localizations": {
         "en": {
@@ -17390,6 +19915,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không thể đọc một trong các tệp đính kèm."
+          }
+        }
+      }
+    },
+    "Only the copy saved by Tungsten Edge will be removed. Your original file will not be deleted.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the copy saved by Tungsten Edge will be removed. Your original file will not be deleted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只会移除钨极保存的副本，不会删除原文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只會移除 Tungsten Edge 儲存的副本，不會刪除原始檔案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tungsten Edge が保存したコピーだけが削除されます。元のファイルは削除されません。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die von Tungsten Edge gespeicherte Kopie wird entfernt. Die Originaldatei wird nicht gelöscht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule la copie enregistrée par Tungsten Edge sera retirée. Le fichier d’origine ne sera pas supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se eliminará la copia guardada por Tungsten Edge. El archivo original no se borrará."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se quitará la copia guardada por Tungsten Edge. El archivo original no se eliminará."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas a cópia salva pelo Tungsten Edge será removida. O arquivo original não será apagado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas será removida a cópia guardada pelo Tungsten Edge. O ficheiro original não será apagado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà rimossa solo la copia salvata da Tungsten Edge. Il file originale non verrà eliminato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tungsten Edge가 저장한 복사본만 제거됩니다. 원본 파일은 삭제되지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будет удалена только копия, сохранённая в Tungsten Edge. Исходный файл останется на месте."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca Tungsten Edge’in kaydettiği kopya kaldırılır. Özgün dosyanız silinmez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "केवल Tungsten Edge की सहेजी हुई प्रति हटाई जाएगी। आपकी मूल फ़ाइल नहीं मिटेगी।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ bản sao do Tungsten Edge lưu sẽ bị xóa. Tệp gốc của bạn sẽ không bị xóa."
           }
         }
       }
@@ -19800,107 +22426,6 @@
         }
       }
     },
-    "Pinned to %@": {
-      "comment": "单/多屏模式子菜单 · 单屏组里每块屏一项，%@ 是屏幕名。中文照 owner 定稿在「在」后留空格",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "固定在 %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinned to %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "固定在%@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@に固定"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An %@ angepinnt"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Épinglée sur %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fijada en %@"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anclada a %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixada em %@"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afixada em %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fissata su %@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 고정"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закреплено: %@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şuraya iğnelendi: %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पिन किया गया: %@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã ghim vào %@"
-          }
-        }
-      }
-    },
     "Predict full-screen transitions to prevent taskbar flicker": {
       "localizations": {
         "zh-Hans": {
@@ -20102,103 +22627,103 @@
         }
       }
     },
-    "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item.": {
+    "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item. When you quit from the menu, Tungsten Edge can also ask whether to restore the Dock.": {
       "comment": "⚠️ ⌥⌘D 归 macOS 所有，钨极只把它当纯文字写、绝不注册成 keyEquivalent（会抢掉系统的）。钨极自己的全局热键是 ⌥⇧⌘D，别写混。",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item."
+            "value": "Press ⌥⌘D at any time — that’s macOS’s own shortcut for showing and hiding the Dock. You can also change this later from the Tungsten Edge menu bar item. When you quit from the menu, Tungsten Edge can also ask whether to restore the Dock."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "随时按 ⌥⌘D 就能唤回来——这是 macOS 自带的 Dock 显隐快捷键。也可以之后从钨极的状态栏菜单里改。"
+            "value": "随时按 ⌥⌘D 就能唤回来——这是 macOS 自带的 Dock 显隐快捷键。也可以之后从钨极的状态栏菜单里改。从菜单退出钨极时，也可能会询问是否恢复系统 Dock。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "隨時按⌥⌘D就能叫回來——那是macOS內建的Dock顯示／隱藏快速鍵。之後也可以從選單列上的Tungsten Edge項目更改。"
+            "value": "隨時按⌥⌘D就能叫回來——那是macOS內建的Dock顯示／隱藏快速鍵。之後也可以從選單列上的Tungsten Edge項目更改。從選單結束Tungsten Edge時，也可能會詢問是否恢復Dock。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "いつでも⌥⌘Dを押せば呼び戻せます。これはmacOS標準のDock表示/非表示のショートカットです。あとからTungsten Edgeのメニューバー項目で変更することもできます。"
+            "value": "いつでも⌥⌘Dを押せば呼び戻せます。これはmacOS標準のDock表示/非表示のショートカットです。あとからTungsten Edgeのメニューバー項目で変更することもできます。メニューからTungsten Edgeを終了するときにも、Dockを元に戻すか確認されることがあります。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drücke jederzeit ⌥⌘D – das ist der Kurzbefehl von macOS zum Ein- und Ausblenden des Docks. Du kannst das später auch über das Tungsten Edge-Symbol in der Menüleiste ändern."
+            "value": "Drücke jederzeit ⌥⌘D – das ist der Kurzbefehl von macOS zum Ein- und Ausblenden des Docks. Du kannst das später auch über das Tungsten Edge-Symbol in der Menüleiste ändern. Beim Beenden über das Menü kann Tungsten Edge auch fragen, ob das Dock wiederhergestellt werden soll."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appuyez sur ⌥⌘D à tout moment — c’est le raccourci de macOS pour afficher et masquer le Dock. Vous pourrez aussi modifier ce réglage d’affichage plus tard depuis l’icône Tungsten Edge de la barre des menus."
+            "value": "Appuyez sur ⌥⌘D à tout moment — c’est le raccourci de macOS pour afficher et masquer le Dock. Vous pourrez aussi modifier ce réglage d’affichage plus tard depuis l’icône Tungsten Edge de la barre des menus. Lorsque vous quittez Tungsten Edge depuis le menu, l’app peut aussi vous proposer de rétablir le Dock."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulsa ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el icono de Tungsten Edge en la barra de menús."
+            "value": "Pulsa ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el icono de Tungsten Edge en la barra de menús. Al salir desde el menú, Tungsten Edge también puede preguntarte si quieres restaurar el Dock."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presiona ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el ícono de Tungsten Edge en la barra de menús."
+            "value": "Presiona ⌥⌘D cuando quieras: es el atajo propio de macOS para mostrar y ocultar el Dock. También puedes cambiar más adelante cómo se muestra el Dock desde el ícono de Tungsten Edge en la barra de menús. Al salir desde el menú, Tungsten Edge también puede preguntarte si quieres restaurar el Dock."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pressione ⌥⌘D a qualquer momento para mostrar ou ocultar o Dock. Esse é o atalho padrão do macOS para essa função. Você também pode alterar essa configuração posteriormente pelo menu do Tungsten Edge na barra de menus."
+            "value": "Pressione ⌥⌘D a qualquer momento para mostrar ou ocultar o Dock. Esse é o atalho padrão do macOS para essa função. Você também pode alterar essa configuração posteriormente pelo menu do Tungsten Edge na barra de menus. Ao encerrar pelo menu, o Tungsten Edge também pode perguntar se você deseja restaurar o Dock."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prima ⌥⌘D a qualquer momento – é o atalho do próprio macOS para mostrar e ocultar a Dock. Também pode alterar mais tarde a forma como a Dock é mostrada, no item do Tungsten Edge na barra de menus."
+            "value": "Prima ⌥⌘D a qualquer momento – é o atalho do próprio macOS para mostrar e ocultar a Dock. Também pode alterar mais tarde a forma como a Dock é mostrada, no item do Tungsten Edge na barra de menus. Ao sair através do menu, o Tungsten Edge também pode perguntar se pretende repor a Dock."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premi ⌥⌘D in qualsiasi momento: è la scorciatoia di macOS per mostrare e nascondere il Dock. Puoi cambiare anche in seguito come viene mostrato il Dock dall’elemento Tungsten Edge nella barra dei menu."
+            "value": "Premi ⌥⌘D in qualsiasi momento: è la scorciatoia di macOS per mostrare e nascondere il Dock. Puoi cambiare anche in seguito come viene mostrato il Dock dall’elemento Tungsten Edge nella barra dei menu. Quando esci dal menu, Tungsten Edge può anche chiederti se vuoi ripristinare il Dock."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "언제든지 ⌥⌘D를 누르십시오. macOS에서 Dock을 보이거나 가리는 기본 단축키입니다. Dock 표시 방식은 나중에 Tungsten Edge 메뉴 막대 항목에서도 변경할 수 있습니다."
+            "value": "언제든지 ⌥⌘D를 누르십시오. macOS에서 Dock을 보이거나 가리는 기본 단축키입니다. Dock 표시 방식은 나중에 Tungsten Edge 메뉴 막대 항목에서도 변경할 수 있습니다. 메뉴에서 Tungsten Edge를 종료할 때 Dock을 복원할지 묻는 메시지가 표시될 수도 있습니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В любой момент можно нажать ⌥⌘D — это штатное сочетание клавиш macOS для показа и скрытия Dock. Позже настройки показа и скрытия Dock также можно изменить в меню Tungsten Edge в строке меню."
+            "value": "В любой момент можно нажать ⌥⌘D — это штатное сочетание клавиш macOS для показа и скрытия Dock. Позже настройки показа и скрытия Dock также можно изменить в меню Tungsten Edge в строке меню. При завершении через меню Tungsten Edge также может предложить восстановить Dock."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dilediğiniz zaman ⌥⌘D tuşlarına basın — bu, Dock’u gizlemek ve göstermek için macOS’in kendi kestirmesidir. Bunu daha sonra Tungsten Edge menü çubuğu öğesinden de değiştirebilirsiniz."
+            "value": "Dilediğiniz zaman ⌥⌘D tuşlarına basın — bu, Dock’u gizlemek ve göstermek için macOS’in kendi kestirmesidir. Bunu daha sonra Tungsten Edge menü çubuğu öğesinden de değiştirebilirsiniz. Menüden çıktığınızda Tungsten Edge, Dock’u geri yüklemek isteyip istemediğinizi de sorabilir."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कभी भी ⌥⌘D दबाएँ — यह macOS का अपना शॉर्टकट है, जो Dock को दिखाता और छिपाता है। आप इसे बाद में Tungsten Edge के मेन्यू बार आइटम से भी बदल सकते हैं।"
+            "value": "कभी भी ⌥⌘D दबाएँ — यह macOS का अपना शॉर्टकट है, जो Dock को दिखाता और छिपाता है। आप इसे बाद में Tungsten Edge के मेन्यू बार आइटम से भी बदल सकते हैं। मेनू से बंद करने पर Tungsten Edge यह भी पूछ सकता है कि Dock को बहाल करना है या नहीं।"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có thể nhấn ⌥⌘D bất cứ lúc nào — đó là phím tắt riêng của macOS để hiển thị và ẩn Dock. Sau này, bạn cũng có thể thay đổi cài đặt này từ mục Tungsten Edge trên thanh menu."
+            "value": "Bạn có thể nhấn ⌥⌘D bất cứ lúc nào — đó là phím tắt riêng của macOS để hiển thị và ẩn Dock. Sau này, bạn cũng có thể thay đổi cài đặt này từ mục Tungsten Edge trên thanh menu. Khi thoát từ menu, Tungsten Edge cũng có thể hỏi bạn có muốn khôi phục Dock không."
           }
         }
       }
@@ -20800,6 +23325,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thoát Tungsten Edge"
+          }
+        }
+      }
+    },
+    "Quit Without Restoring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Without Restoring"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接退出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接結束"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻さず終了"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Wiederherstellung beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter sans rétablir le Dock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir sin restaurar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir sin restaurar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar sem Restaurar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair sem repor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci senza ripristinare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원하지 않고 종료"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить без восстановления"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri Yüklemeden Çık"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिना बहाल किए बंद करें"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát mà không khôi phục"
           }
         }
       }
@@ -21610,6 +24236,107 @@
         }
       }
     },
+    "Remove Custom Icon?": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Custom Icon?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除自定义图标？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要移除自訂圖像嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタムアイコンを削除しますか？"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenes Symbol entfernen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer l’icône personnalisée ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar el icono personalizado?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quitar el ícono personalizado?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover o ícone personalizado?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover o ícone personalizado?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovere l’icona personalizzata?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 설정 아이콘을 제거할까요?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить свой значок?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel Simge Kaldırılsın mı?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कस्टम आइकन हटाएँ?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa biểu tượng tùy chỉnh?"
+          }
+        }
+      }
+    },
     "Remove from Shelf": {
       "localizations": {
         "zh-Hans": {
@@ -21806,6 +24533,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xóa khỏi thanh tác vụ"
+          }
+        }
+      }
+    },
+    "Remove Icon": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除圖像"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを削除"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer l’icône"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar icono"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar ícono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover ícone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover ícone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi icona"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 제거"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить значок"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simgeyi Kaldır"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन हटाएँ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa biểu tượng"
+          }
+        }
+      }
+    },
+    "Replace Icon…": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Icon…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更换图标…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更換圖像⋯"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを置き換える…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol ersetzen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer l’icône…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar icono…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar ícono…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir Ícone…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir Ícone…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci icona…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 교체…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить значок…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simgeyi Değiştir…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन बदलें…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay biểu tượng…"
           }
         }
       }
@@ -22409,6 +25338,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khôi phục"
+          }
+        }
+      }
+    },
+    "Restore Dock & Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Dock & Quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 Dock 并退出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復Dock並結束"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockを元に戻して終了"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock wiederherstellen und beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir le Dock et quitter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar el Dock y salir"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar el Dock y salir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar o Dock e Encerrar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor a Dock e sair"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina il Dock ed esci"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock 복원 후 종료"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить Dock и завершить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock’u Geri Yükle ve Çık"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock बहाल करें और बंद करें"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục Dock và thoát"
+          }
+        }
+      }
+    },
+    "Restore System Dock Settings?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore System Dock Settings?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复系统 Dock 设置？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要恢復系統Dock設定嗎？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムのDock設定を元に戻しますか？"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System-Dock-Einstellungen wiederherstellen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les réglages du Dock système ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar los ajustes del Dock del sistema?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restaurar la configuración del Dock del sistema?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar os ajustes do Dock do sistema?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor as definições da Dock do sistema?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristinare le impostazioni del Dock di sistema?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 Dock 설정을 복원할까요?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить настройки системного Dock?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Dock ayarları geri yüklensin mi?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिस्टम Dock सेटिंग बहाल करें?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục Cài đặt Dock của hệ thống?"
           }
         }
       }
@@ -23520,6 +26651,107 @@
         }
       }
     },
+    "Short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较短"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Court"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corto"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "짧게"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Короче"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısa"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोटा"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngắn"
+          }
+        }
+      }
+    },
     "Show": {
       "localizations": {
         "zh-Hans": {
@@ -24318,106 +27550,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiển thị tên ứng dụng khi di chuột qua"
-          }
-        }
-      }
-    },
-    "Name on Hover": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "悬停名称"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name on Hover"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停留顯示名稱"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アプリ名を表示"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name beim Zeigen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nom au survol"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre al pasar"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre al pasar"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome ao passar"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome ao pousar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome al passaggio"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱 이름 보기"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Имя при наведении"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Üzerine gelince ad"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नाम दिखाएँ"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tên khi di chuột"
           }
         }
       }
@@ -26232,6 +29364,107 @@
         }
       }
     },
+    "Text": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문자"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metin"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पाठ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chữ"
+          }
+        }
+      }
+    },
     "Thanks — we read every message.": {
       "comment": "设置窗口 · 反馈结果弹窗",
       "localizations": {
@@ -27239,6 +30472,107 @@
         }
       }
     },
+    "The icon could not be saved. Your current icon has not changed.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The icon could not be saved. Your current icon has not changed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存图标。当前图标未更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存圖像。目前的圖像未變更。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを保存できませんでした。現在のアイコンは変更されていません。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Symbol konnte nicht gespeichert werden. Das aktuelle Symbol bleibt unverändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer l’icône. L’icône actuelle n’a pas changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar el icono. El icono actual no ha cambiado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el ícono. El ícono actual no cambió."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o ícone. O ícone atual não mudou."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar o ícone. O ícone atual não foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare l’icona. L’icona attuale non è cambiata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘을 저장할 수 없습니다. 현재 아이콘은 변경되지 않았습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить значок. Текущий значок не изменён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simge kaydedilemedi. Geçerli simge değişmedi."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन सहेजा नहीं जा सका। मौजूदा आइकन नहीं बदला है।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu biểu tượng. Biểu tượng hiện tại không thay đổi."
+          }
+        }
+      }
+    },
     "The language change takes effect after Tungsten Edge restarts.": {
       "comment": "设置窗口 · 语言说明与弹窗正文共用",
       "localizations": {
@@ -27336,6 +30670,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thay đổi ngôn ngữ sẽ có hiệu lực sau khi Tungsten Edge khởi chạy lại."
+          }
+        }
+      }
+    },
+    "The saved copy could not be removed. Your current icon has not changed.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The saved copy could not be removed. Your current icon has not changed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移除保存的副本，当前图标未改变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移除已儲存的副本，目前的圖像未變更。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したコピーを削除できませんでした。現在のアイコンは変更されていません。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gespeicherte Kopie konnte nicht entfernt werden. Das aktuelle Symbol wurde nicht geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie enregistrée n’a pas pu être retirée. Votre icône actuelle n’a pas changé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar la copia guardada. El icono actual no ha cambiado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo quitar la copia guardada. El ícono actual no cambió."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível remover a cópia salva. O ícone atual não foi alterado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível remover a cópia guardada. O ícone atual não foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile rimuovere la copia salvata. L’icona attuale non è cambiata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장된 복사본을 제거할 수 없습니다. 현재 아이콘은 변경되지 않았습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить сохранённую копию. Текущий значок не изменился."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedilen kopya kaldırılamadı. Geçerli simgeniz değişmedi."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजी हुई प्रति हटाई नहीं जा सकी। आपका मौजूदा आइकन नहीं बदला है।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể xóa bản sao đã lưu. Biểu tượng hiện tại không thay đổi."
           }
         }
       }
@@ -27741,6 +31176,107 @@
         }
       }
     },
+    "This SVG uses unsupported features. Export a static SVG with outlined shapes and no external files, or use a PNG.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This SVG uses unsupported features. Export a static SVG with outlined shapes and no external files, or use a PNG."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这份 SVG 含有不支持的内容。请将文字转曲，导出不含脚本或外链的静态 SVG，或改用 PNG。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這份 SVG 含有不支援的內容。請將文字轉為外框，輸出不含指令碼或外部連結的靜態 SVG，或改用 PNG。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この SVG には未対応の機能があります。アウトライン化した図形を使い、外部ファイルを参照しない静的 SVG に書き出すか、PNG を使ってください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses SVG enthält nicht unterstützte Funktionen. Exportiere ein statisches SVG mit Pfaden und ohne externe Dateien oder verwende PNG."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce SVG contient des éléments non pris en charge. Exportez un SVG statique avec des formes vectorisées, sans fichiers externes, ou utilisez un PNG."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este SVG incluye elementos incompatibles. Exporta un SVG estático con formas trazadas y sin archivos externos, o usa un PNG."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este SVG incluye elementos no compatibles. Exporta un SVG estático con formas trazadas y sin archivos externos, o usa un PNG."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este SVG usa recursos incompatíveis. Exporte um SVG estático com formas convertidas em contornos e sem arquivos externos ou use um PNG."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este SVG usa funcionalidades não suportadas. Exporte um SVG estático com formas convertidas em contornos e sem ficheiros externos ou use um PNG."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo SVG contiene funzionalità non supportate. Esporta un SVG statico con forme convertite in tracciati e senza file esterni, oppure usa un PNG."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 SVG에 지원되지 않는 기능이 있습니다. 모양을 윤곽선으로 변환하고 외부 파일이 없는 정적 SVG로 내보내거나 PNG를 사용하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В SVG есть неподдерживаемые элементы. Экспортируйте статический SVG с контурами без внешних файлов или используйте PNG."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu SVG desteklenmeyen özellikler kullanıyor. Şekilleri ana hatlara dönüştürüp dış dosya içermeyen statik bir SVG dışa aktarın ya da PNG kullanın."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस SVG में असमर्थित सुविधाएँ हैं। आकृतियों को आउटलाइन में बदलकर बाहरी फ़ाइलों के बिना स्थिर SVG एक्सपोर्ट करें या PNG इस्तेमाल करें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SVG này có tính năng không được hỗ trợ. Hãy chuyển hình dạng thành đường nét và xuất SVG tĩnh không dùng tệp ngoài, hoặc dùng PNG."
+          }
+        }
+      }
+    },
     "This address is already on the list. Your license will be sent straight to it.": {
       "localizations": {
         "zh-Hans": {
@@ -28038,6 +31574,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản sao này đang chạy từ vị trí tạm thời hoặc chỉ đọc."
+          }
+        }
+      }
+    },
+    "This image could not be read. Re-export it as a PNG or SVG, or choose another file.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image could not be read. Re-export it as a PNG or SVG, or choose another file."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取这张图。请重新导出为 PNG 或 SVG，或选择另一份文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取這張圖片。請重新輸出為 PNG 或 SVG，或選擇其他檔案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を読み込めませんでした。PNG または SVG として書き出し直すか、別のファイルを選んでください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bild konnte nicht gelesen werden. Exportiere es erneut als PNG oder SVG oder wähle eine andere Datei."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire cette image. Réexportez-la en PNG ou en SVG, ou choisissez un autre fichier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer la imagen. Vuelve a exportarla como PNG o SVG, o elige otro archivo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la imagen. Vuelve a exportarla como PNG o SVG, o elige otro archivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a imagem. Exporte-a novamente como PNG ou SVG ou escolha outro arquivo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a imagem. Volte a exportá-la como PNG ou SVG ou escolha outro ficheiro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere l’immagine. Esportala di nuovo come PNG o SVG oppure scegli un altro file."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지를 읽을 수 없습니다. PNG 또는 SVG로 다시 내보내거나 다른 파일을 선택하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать изображение. Экспортируйте его заново в PNG или SVG либо выберите другой файл."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görüntü okunamadı. PNG veya SVG olarak yeniden dışa aktarın ya da başka bir dosya seçin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह चित्र पढ़ा नहीं जा सका। इसे PNG या SVG के रूप में फिर से एक्सपोर्ट करें या दूसरी फ़ाइल चुनें।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được ảnh. Hãy xuất lại dưới dạng PNG hoặc SVG, hoặc chọn tệp khác."
+          }
+        }
+      }
+    },
+    "This image is too large or complex. Export a smaller PNG or simplify the SVG.": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image is too large or complex. Export a smaller PNG or simplify the SVG."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图片太大或太复杂。请导出尺寸更小的 PNG，或简化 SVG。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖片太大或太複雜。請輸出尺寸較小的 PNG，或簡化 SVG。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像が大きすぎるか複雑すぎます。小さい PNG に書き出すか、SVG を簡略化してください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bild ist zu groß oder zu komplex. Exportiere eine kleinere PNG-Datei oder vereinfache das SVG."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’image est trop grande ou trop complexe. Exportez un PNG plus petit ou simplifiez le SVG."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La imagen es demasiado grande o compleja. Exporta un PNG más pequeño o simplifica el SVG."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La imagen es demasiado grande o compleja. Exporta un PNG más pequeño o simplifica el SVG."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A imagem é grande ou complexa demais. Exporte um PNG menor ou simplifique o SVG."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A imagem é demasiado grande ou complexa. Exporte um PNG mais pequeno ou simplifique o SVG."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’immagine è troppo grande o complessa. Esporta un PNG più piccolo o semplifica l’SVG."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지가 너무 크거나 복잡합니다. 더 작은 PNG로 내보내거나 SVG를 단순화하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображение слишком большое или сложное. Экспортируйте PNG меньшего размера или упростите SVG."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görüntü çok büyük veya karmaşık. Daha küçük bir PNG dışa aktarın ya da SVG’yi sadeleştirin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चित्र बहुत बड़ा या जटिल है। छोटा PNG एक्सपोर्ट करें या SVG को सरल बनाएँ।"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh quá lớn hoặc quá phức tạp. Hãy xuất PNG nhỏ hơn hoặc đơn giản hóa SVG."
           }
         }
       }
@@ -30054,6 +33792,107 @@
         }
       }
     },
+    "Use Icon": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用圖像"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンを使用"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol verwenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser l’icône"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar icono"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar ícono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Ícone"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Ícone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa icona"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 사용"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать значок"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simgeyi Kullan"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइकन इस्तेमाल करें"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng biểu tượng"
+          }
+        }
+      }
+    },
     "Use at least one of Command, Control or Option.": {
       "comment": "设置窗口 · 改键被拒弹窗",
       "localizations": {
@@ -31173,7 +35012,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "宽"
+            "value": "较宽"
           }
         },
         "zh-Hant": {
@@ -31258,6 +35097,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rộng"
+          }
+        }
+      }
+    },
+    "Window Labels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window Labels"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口标签"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗標籤"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウラベル"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenstertitel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres de fenêtres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de ventana"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de ventana"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rótulos de janela"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiquetas de janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etichette delle finestre"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 레이블"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Названия окон"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencere etiketleri"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विंडो लेबल"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhãn cửa sổ"
           }
         }
       }
@@ -31359,6 +35298,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "Độ rộng nhãn cửa sổ"
+          }
+        }
+      }
+    },
+    "Wordmark": {
+      "comment": "设置窗口 · 高级 · 菜单栏图标",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wordmark"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字標"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロゴ文字"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wortmarke"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot-symbole"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logotipo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logotipo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logotipo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logótipo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logotipo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "워드마크"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знак"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazı logosu"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शब्दचिह्न"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logo chữ"
           }
         }
       }

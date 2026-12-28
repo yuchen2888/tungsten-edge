@@ -4,7 +4,19 @@ import SwiftUI
 
 @MainActor
 final class StatusMenuController: NSObject, NSMenuDelegate {
+    enum QuitChoice: Sendable {
+        case restore
+        case quitWithoutRestoring(suppressPrompt: Bool)
+        case cancel
+    }
+
+    typealias TerminationScheduler = (@escaping @MainActor () -> Void) -> Void
+
     private let store: AppSettingsStore
+    private let menuBarIconStore: MenuBarIconStore
+    private var menuBarIconSubscription: AnyCancellable?
+    private var statusImage: NSImage?
+    private var badgedStatusImage: NSImage?
     private let settingsCoordinator: SettingsCoordinator
     // 闭包注入而非直接依赖 PermissionService：测试 target 编译本文件但不含 PermissionService.swift。
     private let isAccessibilityTrusted: () -> Bool
@@ -15,7 +27,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// 任务条会从弹出的菜单底下缩掉（同 `folderPopupOpen`）。走闭包是因为
     /// `PanelCoordinator` 在权限引导完成前根本不存在。
     private let onMenuVisibilityChanged: (Bool) -> Void
-    private let onQuit: () -> Void
+    private let onQuit: TerminationScheduler
+    private let promptQuit: @MainActor () async -> QuitChoice
+    private let showError: @MainActor (String, String) async -> Void
     /// 当前显隐快捷键的展示字形。走闭包现取：用户改键后组标题要在下次打开时跟着变。
     private let hotKeyGlyphs: () -> String
     // 闭包注入：注册状态归 AppDelegate 持有的 GlobalHotKeyMonitor，菜单每次刷新时现查。
@@ -32,6 +46,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var pendingUpdateSubscription: AnyCancellable?
     private var systemTruthRefreshTask: Task<Void, Never>?
     private var isMenuOpen = false
+    private(set) var quitInFlight = false
     private var isPreparedForTaskbarPresentation = false
     /// 本次菜单是不是从任务条右键弹出来的。菜单锚在任务条上沿，任务条一缩它就悬空了，
     /// 所以这条路径下**不做实时预览**（owner 2026-08-03）；状态栏图标那条不受影响。
@@ -87,8 +102,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private lazy var taskbarToggleTiles = MenuToggleTileRowView(specs: [
         MenuToggleTileSpec(glyph: .shelf, shortTitle: String(localized: "Shelf"), fullTitle: String(localized: "Show Shelf")) { [weak self] in self?.toggleShowShelf() },
         MenuToggleTileSpec(glyph: .trash, shortTitle: String(localized: "Trash"), fullTitle: String(localized: "Show Trash")) { [weak self] in self?.toggleShowTrash() },
-        MenuToggleTileSpec(glyph: .hoverName, shortTitle: String(localized: "Name on Hover"), fullTitle: String(localized: "Show app name on hover")) { [weak self] in self?.toggleHoverName() },
-        MenuToggleTileSpec(glyph: .avoidTaskbar, shortTitle: String(localized: "Avoid Taskbar"), fullTitle: String(localized: "Keep maximized windows above the taskbar")) { [weak self] in self?.toggleWindowLift() },
+        MenuToggleTileSpec(glyph: .activeBar, shortTitle: String(localized: "Active Bar"), fullTitle: String(localized: "Mark the active window with a bar")) { [weak self] in self?.toggleFrontWindowBar() },
     ])
     /// 自用改版：最近关闭区的开关。作者的玻璃按钮行是定制图标、四格已满（他试过第五格又撤了），
     /// 所以做成普通勾选项，紧挨在按钮行下面。
@@ -100,17 +114,21 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let taskbarSizeSliderView = TaskbarSizeMenuItemView(accessibilityTitle: String(localized: "Taskbar Size"))
 
     init(store: AppSettingsStore,
+         menuBarIconStore: MenuBarIconStore,
          settingsCoordinator: SettingsCoordinator,
          isAccessibilityTrusted: @escaping () -> Bool,
          onShowDebugConsole: @escaping () -> Void,
          onExportDebugSnapshot: @escaping () -> Void,
          onShowSettings: @escaping () -> Void,
          onMenuVisibilityChanged: @escaping (Bool) -> Void = { _ in },
-         onQuit: @escaping () -> Void,
+         onQuit: @escaping TerminationScheduler,
          hotKeyGlyphs: @escaping () -> String,
          isToggleHotKeyRegistered: @escaping () -> Bool = { false },
-         connectedScreens: @escaping () -> [(uuid: String, title: String)] = { [] }) {
+         connectedScreens: @escaping () -> [(uuid: String, title: String)] = { [] },
+         promptQuit: @escaping @MainActor () async -> QuitChoice = StatusMenuController.presentQuitPrompt,
+         showError: @escaping @MainActor (String, String) async -> Void = StatusMenuController.presentError) {
         self.store = store
+        self.menuBarIconStore = menuBarIconStore
         self.settingsCoordinator = settingsCoordinator
         self.isAccessibilityTrusted = isAccessibilityTrusted
         self.onShowDebugConsole = onShowDebugConsole
@@ -118,6 +136,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         self.onShowSettings = onShowSettings
         self.onMenuVisibilityChanged = onMenuVisibilityChanged
         self.onQuit = onQuit
+        self.promptQuit = promptQuit
+        self.showError = showError
         self.hotKeyGlyphs = hotKeyGlyphs
         self.isToggleHotKeyRegistered = isToggleHotKeyRegistered
         self.connectedScreens = connectedScreens
@@ -148,7 +168,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                 self.refreshStatusItemBadge()
                 self.refreshUpdateItem()
             }
-        refreshStatusItemBadge()
+        menuBarIconSubscription = menuBarIconStore.$state.sink { [weak self] state in
+            guard let self else { return }
+            self.setStatusImage(self.menuBarIconStore.statusImage(for: state))
+        }
         refreshSystemTruth()
         // 屏幕列表只在拔插时重算一次，菜单打开时读缓存（见 connectedScreensCache）。
         connectedScreensCache = connectedScreens()
@@ -171,7 +194,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     private func configureStatusItem() {
-        statusItem.button?.image = Self.statusItemImage(badged: false)
         statusItem.menu = menu
     }
 
@@ -270,6 +292,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         // 一旦混进与任务条无关的行，读者就只能靠文案自己猜它归谁管了。
         // `taskbarScreenItem` 的显隐仍只在 `prepareMenuForPresentation` 翻转
         //（菜单在屏时增删行会让任务条弹出路径的锚点漂移）。
+        taskbarScreenMenu.autoenablesItems = false
         taskbarScreenItem.submenu = taskbarScreenMenu
         taskbarScreenItem.isHidden = true
         menu.addItem(taskbarScreenItem)
@@ -341,6 +364,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        guard menu === self.menu else { return }
         isMenuOpen = false
         isPresentedFromTaskbar = false
         // A menu dismissed mid-drag must not leave the bars in the resize transaction.
@@ -353,6 +377,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// Backstop for the tile row's own `mouseExited`, which a fast pointer can skip: the menu
     /// always moves its highlight off the row once the pointer is elsewhere.
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        guard menu === self.menu else { return }
         if item?.view !== taskbarToggleTiles {
             taskbarToggleTiles.clearHover()
         }
@@ -360,6 +385,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        guard menu === self.menu else { return }
         isMenuOpen = true
         onMenuVisibilityChanged(true)
         if !isPreparedForTaskbarPresentation {
@@ -416,7 +442,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private func rebuildTaskbarScreenMenu() {
         let presentation = TaskbarScreenMenuPresentation(
             placement: store.taskbarScreenPlacement,
-            connectedScreens: connectedScreensCache
+            connectedScreens: connectedScreensCache,
+            excludedMultiDisplayUUIDs: store.multiDisplayExcludedDisplayUUIDs,
+            lastMultiDisplayMode: store.lastMultiDisplayMode
         )
         taskbarScreenItem.isHidden = presentation.isHidden
         taskbarScreenSeparator.isHidden = presentation.isHidden
@@ -445,6 +473,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                 // `AppMenuFragments.swift` 只编进 app target，本文件在测试 target 也编译。
                 menuItem.representedObject = item.selection.token
                 menuItem.state = item.isChecked ? .on : .off
+                menuItem.isEnabled = item.isEnabled
                 // Options sit one step in from their group header.
                 menuItem.indentationLevel = 1
                 // Same line, not `NSMenuItem.subtitle`: a subtitle makes the row taller than its siblings.
@@ -452,7 +481,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                     menuItem.attributedTitle = Self.titleWithHint(
                         item.title,
                         hint,
-                        alignedAfter: TaskbarScreenMenuPresentation.pinnedTitlePrefix
+                        alignedAfter: item.title
                     )
                 }
                 taskbarScreenMenu.addItem(menuItem)
@@ -517,10 +546,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func openNativeDockSettings() {
         guard settingsCoordinator.openNativeDockSettings() else {
-            presentError(
-                title: String(localized: "Can’t Open Dock Settings"),
-                message: String(localized: "Open System Settings and go to Desktop & Dock (on macOS 12, Dock & Menu Bar).")
-            )
+            Task { @MainActor in
+                await showError(
+                    String(localized: "Can’t Open Dock Settings"),
+                    String(localized: "Open System Settings and go to Desktop & Dock (on macOS 12, Dock & Menu Bar).")
+                )
+            }
             return
         }
     }
@@ -532,14 +563,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         refreshTaskbarPreferenceStates()
     }
 
-    /// The four taskbar tiles. Only flips tile state — no rows added, removed or hidden — so it is
+    /// The three taskbar tiles. Only flips tile state — no rows added, removed or hidden — so it is
     /// safe while the menu is tracking (not bound by `allowsLayoutChange`).
     private func refreshTaskbarPreferenceStates() {
         taskbarToggleTiles.setStates([
             store.showShelf,
             store.showTrash,
-            store.hoverStyle.isExpressive,
-            store.windowLiftEnabled,
+            store.frontWindowBar,
         ])
         showRecentlyQuitItem.state = store.showRecentlyQuit ? .on : .off
     }
@@ -655,56 +685,27 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// **必须和菜单项分开刷**——菜单项只在菜单将开时同步，而这个点的全部意义就是
     /// 「菜单没打开时也看得见」。所以它挂在 `settingsCoordinator` 的变更订阅上。
     private func refreshStatusItemBadge() {
-        statusItem.button?.image = Self.statusItemImage(
-            badged: settingsCoordinator.pendingUpdateVersion != nil
-        )
+        let image = settingsCoordinator.pendingUpdateVersion == nil ? statusImage : badgedStatusImage
+        if statusItem.button?.image !== image { statusItem.button?.image = image }
     }
 
-    /// 状态栏图标。`badged` 时在右上角画一个小圆点。
-    ///
-    /// ⚠️ **整张图仍然是 template**（单色，由系统按明暗和高亮自动反色）。圆点做不成红色：
-    /// 红点要求 `isTemplate = false`，那会一并丢掉系统的自动反色，深色菜单栏和菜单展开时
-    /// 的高亮底上图标都会糊掉。所以用「先挖空一圈、再填实心点」的画法让它和图形本体分开，
-    /// 靠形状而不是颜色让人看见。
-    private static func statusItemImage(badged: Bool) -> NSImage? {
-        let base = NSImage(named: "MenuBarIcon")
-            ?? NSImage(systemSymbolName: "rectangle.3.offgrid.fill", accessibilityDescription: "Tungsten Edge")
-        guard let base else { return nil }
-        base.isTemplate = true
-        guard badged else {
-            base.accessibilityDescription = "Tungsten Edge"
-            return base
+    private func setStatusImage(_ image: NSImage?) {
+        if let image, statusImage !== image {
+            image.isTemplate = true
+            image.accessibilityDescription = "Tungsten Edge"
+            statusImage = image
+            badgedStatusImage = MenuBarIconAssets.badged(image)
         }
-
-        let size = base.size
-        let image = NSImage(size: size, flipped: false) { rect in
-            base.draw(in: rect)
-
-            let diameter = max(3.5, size.width * 0.24)
-            let dot = NSRect(
-                x: rect.maxX - diameter,
-                y: rect.maxY - diameter,
-                width: diameter,
-                height: diameter
-            )
-            // 先把点周围掏空一圈，再填实心——否则单色的点贴在同样单色的图形上会连成一片。
-            let moat = dot.insetBy(dx: -1.2, dy: -1.2)
-            NSGraphicsContext.current?.compositingOperation = .clear
-            NSBezierPath(ovalIn: moat).fill()
-            NSGraphicsContext.current?.compositingOperation = .sourceOver
-            NSColor.black.setFill()
-            NSBezierPath(ovalIn: dot).fill()
-            return true
-        }
-        image.isTemplate = true
-        image.accessibilityDescription = String(localized: "Tungsten Edge — update available")
-        return image
+        refreshStatusItemBadge()
     }
 
     @objc private func toggleLaunchAtLogin() {
         guard let enable = LaunchAtLoginMenuModel.requestedEnabledValue(afterSelecting: settingsCoordinator.launchAtLoginState) else { return }
         if case .failure(let error) = settingsCoordinator.setLaunchAtLogin(enable) {
-            presentError(title: String(localized: "Couldn’t Change Open at Login"), message: error.localizedDescription)
+            let message = error.localizedDescription
+            Task { @MainActor in
+                await showError(String(localized: "Couldn’t Change Open at Login"), message)
+            }
         }
         refreshCheckmarks()
     }
@@ -724,7 +725,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             let name = connectedScreensCache.first(where: { $0.uuid == uuid })?.title
                 ?? store.taskbarScreenPlacement.pinnedSelection?.name
                 ?? ""
-            store.setTaskbarScreenPlacement(.pinned(PinnedScreenSelection(uuid: uuid, name: name)))
+            store.toggleTaskbarScreen(
+                uuid: uuid,
+                name: name,
+                connectedScreens: connectedScreensCache
+            )
         }
     }
 
@@ -745,15 +750,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         refreshTaskbarPreferenceStates()
     }
 
-    /// 悬停显示应用名 = `hoverStyle` 的两档（`.standard` 显示 / `.quiet` 不显示），
-    /// 不是独立的布尔字段——设置窗口那版也是这么读写的，别在这里另开一个镜像。
-    private func toggleHoverName() {
-        store.setHoverStyle(store.hoverStyle.isExpressive ? .quiet : .standard)
-        refreshTaskbarPreferenceStates()
-    }
-
-    private func toggleWindowLift() {
-        store.setWindowLiftEnabled(!store.windowLiftEnabled)
+    private func toggleFrontWindowBar() {
+        store.setFrontWindowBar(!store.frontWindowBar)
         refreshTaskbarPreferenceStates()
     }
 
@@ -775,9 +773,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         NSWorkspace.shared.open(url)
     }
 
-
-    /// 系统 Dock 的唯一写入路径。先收菜单——写入以 `killall Dock` 收尾，
-    /// 菜单不该在系统 Dock 重启时还开着；下一轮再执行。
+    /// Close the menu before scheduling the write for the next turn: it ends with
+    /// `killall Dock`, and the menu should not stay open while the system Dock restarts.
     private func scheduleNativeDockWrite(target: Double) {
         menu.cancelTrackingWithoutAnimation()
         Task { @MainActor [weak self] in
@@ -786,18 +783,20 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             self.nativeDockSliderView.sync(delay: outcome.resolvedDelay)
             self.nativeDockApplyItem.isHidden = true
             if let error = outcome.error {
-                self.presentError(title: String(localized: "Couldn’t Change Dock Settings"), message: error.localizedDescription)
+                await self.showError(String(localized: "Couldn’t Change Dock Settings"), error.localizedDescription)
             }
         }
     }
 
-    private func presentError(title: String, message: String) {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = title
-        alert.informativeText = message
-        alert.addButton(withTitle: String(localized: "OK"))
-        Self.runModalInForeground(alert)
+    private static func presentError(title: String, message: String) async {
+        await MainRunLoop.run {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = title
+            alert.informativeText = message
+            alert.addButton(withTitle: String(localized: "OK"))
+            _ = Self.runModalInForeground(alert)
+        }
     }
 
     /// 钨极是 `.accessory` 应用（无程序坞图标）。这类应用直接 `runModal()` 时**不会**把自己
@@ -819,7 +818,65 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.cancelTrackingWithoutAnimation()
         DispatchQueue.main.async { [onShowSettings] in onShowSettings() }
     }
-    @objc private func quit() { onQuit() }
+    @objc private func quit() {
+        Task { @MainActor [weak self] in
+            await self?.quitFromMenu()
+        }
+    }
+
+    func quitFromMenu() async {
+        guard !quitInFlight else { return }
+        quitInFlight = true
+        menu.cancelTrackingWithoutAnimation()
+        guard await settingsCoordinator.shouldPromptNativeDockRestoreOnQuit() else {
+            scheduleTermination()
+            return
+        }
+
+        while true {
+            switch await promptQuit() {
+            case .restore:
+                let outcome = await settingsCoordinator.restoreNativeDockAutohide()
+                if let error = outcome.error {
+                    await showError(String(localized: "Couldn’t Change Dock Settings"), error.localizedDescription)
+                    continue
+                }
+                scheduleTermination()
+            case .quitWithoutRestoring(let suppressPrompt):
+                if suppressPrompt {
+                    store.setSuppressQuitRestorePrompt(true)
+                }
+                scheduleTermination()
+            case .cancel:
+                quitInFlight = false
+            }
+            return
+        }
+    }
+
+    private func scheduleTermination() {
+        onQuit { [weak self] in self?.quitInFlight = false }
+    }
+
+    private static func presentQuitPrompt() async -> QuitChoice {
+        await MainRunLoop.run {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Restore System Dock Settings?")
+            alert.addButton(withTitle: String(localized: "Restore Dock & Quit"))
+            alert.addButton(withTitle: String(localized: "Quit Without Restoring")).keyEquivalent = ""
+            alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
+            alert.showsSuppressionButton = true
+
+            switch Self.runModalInForeground(alert) {
+            case .alertFirstButtonReturn:
+                return .restore
+            case .alertSecondButtonReturn:
+                return .quitWithoutRestoring(suppressPrompt: alert.suppressionButton?.state == .on)
+            default:
+                return .cancel
+            }
+        }
+    }
 }
 
 /// Puts a glass icon in front of menu rows and draws it white while its row is highlighted (a

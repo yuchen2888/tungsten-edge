@@ -8,13 +8,14 @@ final class SettingsCoordinatorTests: XCTestCase {
     private struct WidthProbe: View {
         @ObservedObject var store: AppSettingsStore
         var body: some View {
-            WindowChipTitleLabel(title: String(repeating: "window title ", count: 20), color: .primary,
-                                 scale: 1, sizing: store.chipLabelSizing, chipID: "input-probe")
+            FixedWindowTitle(title: String(repeating: "window title ", count: 20), color: .primary,
+                             scale: 1, sizing: store.chipLabelSizing, chipID: "input-probe")
         }
     }
 
     func testAllFiveWidthInputsCommitMeasuredFinalGeometryBeforeReturning() {
         let store = makeStore()
+        store.setWindowLabelMode(.fixedWidth)
         let coordinator = makeCoordinator(store: store)
         let session = TaskbarLayoutSession()
         let presentation = PanelHeightResizePresentation()
@@ -28,7 +29,7 @@ final class SettingsCoordinatorTests: XCTestCase {
         session.prepare = { presentation.kind = $0; host.layoutContent() }
         session.commit = {
             host.layoutContent()
-            XCTAssertEqual(host.fittingSize.width, store.windowLabelWidth.points)
+            XCTAssertEqual(host.fittingSize.width, FixedLabelLayout(store.windowLabelWidth).card)
         }
         session.release = { _ in presentation.kind = nil }
         store.layoutChangeHandler = { session.change($0, mutation: $1) }
@@ -37,31 +38,131 @@ final class SettingsCoordinatorTests: XCTestCase {
         coordinator.layoutSessionAcceptsHandler = { session.accepts($0, kind: $1) }
 
         let token = coordinator.beginWindowLabelWidthEditing()
-        for width: CGFloat in [40, 100, 240] {
+        for width: CGFloat in [30, 100, 150] {
             coordinator.setWindowLabelWidth(WindowLabelWidth(clamping: width), token: token)
-            XCTAssertEqual(host.fittingSize.width, width)
+            XCTAssertEqual(host.fittingSize.width, width + 56)
         }
         coordinator.endWindowLabelWidthEditing(token: token)
 
         let slider = WindowLabelWidthSliderView()
         slider.change = { coordinator.setWindowLabelWidth($0, token: $1) }
-        slider.doubleValue = 180
+        slider.doubleValue = 186
         XCTAssertTrue(slider.sendAction(slider.action, to: slider.target))
-        XCTAssertEqual(host.fittingSize.width, 180)
+        XCTAssertEqual(host.fittingSize.width, 186)
 
         let left = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
             windowNumber: 0, context: nil, characters: "\u{f702}", charactersIgnoringModifiers: "\u{f702}",
             isARepeat: false, keyCode: 123)!
+        let right = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 0, context: nil, characters: "\u{f703}", charactersIgnoringModifiers: "\u{f703}",
+            isARepeat: false, keyCode: 124)!
         slider.keyDown(with: left)
-        XCTAssertEqual(store.windowLabelWidth.points, 179)
-        XCTAssertEqual(host.fittingSize.width, store.windowLabelWidth.points)
+        XCTAssertEqual(store.windowLabelWidth.points, 129)
+        XCTAssertEqual(host.fittingSize.width, 185)
 
-        coordinator.setFixedWindowLabelWidth(true)
+        slider.sync(width: FixedLabelLayout.width(forCard: 41))
+        slider.keyDown(with: left)
+        XCTAssertEqual(store.windowLabelWidth, .iconOnly)
+        XCTAssertEqual(store.windowLabelMode, .fixedWidth)
+        XCTAssertTrue(store.usesIconOnlyWindowLabels)
+        slider.keyDown(with: right)
+        XCTAssertEqual(FixedLabelLayout(store.windowLabelWidth).card, 41)
+        XCTAssertFalse(store.usesIconOnlyWindowLabels)
+
+        coordinator.setWindowLabelMode(.fixedWidth)
         XCTAssertTrue(store.fixedWindowLabelWidth)
-        XCTAssertEqual(host.fittingSize.width, store.windowLabelWidth.points)
+        XCTAssertEqual(host.fittingSize.width, 41)
         coordinator.setWindowLabelWidth(.default)
-        XCTAssertEqual(host.fittingSize.width, 140)
+        XCTAssertEqual(host.fittingSize.width, 131)
         XCTAssertTrue(store.fixedWindowLabelWidth)
+        XCTAssertNil(session.active)
+    }
+
+    func testAutomaticMaxWidthInputsCommitMeasuredGeometryAndKeepShortTitlesNatural() {
+        let store = makeStore()
+        XCTAssertEqual(store.windowLabelMode, .automatic)
+        let coordinator = makeCoordinator(store: store)
+        let session = TaskbarLayoutSession()
+        let presentation = PanelHeightResizePresentation()
+        let panel = NonConstrainingPanel(contentRect: NSRect(x: 0, y: 0, width: 500, height: 100),
+                                         styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let shortTitle = "访达"
+        let longTitle = String(repeating: "window title ", count: 25)
+        struct AutomaticProbe: View {
+            @ObservedObject var store: AppSettingsStore
+            let shortTitle: String
+            let longTitle: String
+            var body: some View {
+                HStack(spacing: 0) {
+                    WindowChipTitleLabel(title: shortTitle, color: .primary, scale: 1,
+                                         sizing: store.chipLabelSizing, chipID: "short-probe")
+                    WindowChipTitleLabel(title: longTitle, color: .primary, scale: 1,
+                                         sizing: store.chipLabelSizing, chipID: "long-probe")
+                }
+            }
+        }
+        let content = NSHostingView(rootView: AutomaticProbe(store: store, shortTitle: shortTitle, longTitle: longTitle)
+            .modifier(PanelHeightResizeModifier(presentation: presentation)))
+        let host = ManualPanelHost(contentView: content, in: panel)
+        defer { panel.close() }
+        let shortExpected = ChipPillMetrics.labelWidth(title: shortTitle, scale: 1, sizing: .default)
+        host.layoutContent()
+        session.prepare = { presentation.kind = $0; host.layoutContent() }
+        session.commit = {
+            host.layoutContent()
+            let expected = shortExpected + ceil(store.automaticWindowLabelWidth.points)
+            XCTAssertEqual(host.fittingSize.width, expected, accuracy: 0.5)
+        }
+        session.release = { _ in presentation.kind = nil }
+        store.layoutChangeHandler = { session.change($0, mutation: $1) }
+        coordinator.layoutSessionBeginHandler = { session.begin($0) }
+        coordinator.layoutSessionEndHandler = { session.end(token: $0) }
+        coordinator.layoutSessionAcceptsHandler = { session.accepts($0, kind: $1) }
+
+        let token = coordinator.beginWindowLabelWidthEditing()
+        for ceiling: CGFloat in [60, 140, 220] {
+            coordinator.setAutomaticWindowLabelWidth(AutomaticWindowLabelWidth(clamping: ceiling), token: token)
+            XCTAssertEqual(host.fittingSize.width, shortExpected + ceiling, accuracy: 0.5)
+        }
+        coordinator.endWindowLabelWidthEditing(token: token)
+
+        let slider = WindowLabelWidthSliderView()
+        slider.change = { coordinator.setWindowLabelWidth($0, token: $1) }
+        slider.automaticChange = { coordinator.setAutomaticWindowLabelWidth($0, token: $1) }
+        slider.sync(mode: .automatic(store.automaticWindowLabelWidth))
+        XCTAssertEqual(slider.minValue, Double(AutomaticWindowLabelWidth.minimum))
+        XCTAssertEqual(slider.maxValue, Double(AutomaticWindowLabelWidth.maximum))
+        XCTAssertEqual(slider.doubleValue, 220)
+
+        slider.doubleValue = 185
+        XCTAssertTrue(slider.sendAction(slider.action, to: slider.target))
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 185)
+        XCTAssertEqual(store.windowLabelWidth, .default)
+
+        let left = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 0, context: nil, characters: "\u{f702}", charactersIgnoringModifiers: "\u{f702}",
+            isARepeat: false, keyCode: 123)!
+        let right = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: 0, context: nil, characters: "\u{f703}", charactersIgnoringModifiers: "\u{f703}",
+            isARepeat: false, keyCode: 124)!
+        slider.keyDown(with: left)
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 184)
+        slider.keyDown(with: right)
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 185)
+
+        // Switching the same slider instance to fixed mode updates bounds and routes only to fixed width.
+        slider.sync(mode: .fixed(store.windowLabelWidth))
+        XCTAssertEqual(slider.minValue, Double(FixedLabelLayout.minimum))
+        XCTAssertEqual(slider.maxValue, Double(FixedLabelLayout.maximum))
+        slider.doubleValue = 110
+        XCTAssertTrue(slider.sendAction(slider.action, to: slider.target))
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 185)
+        XCTAssertEqual(FixedLabelLayout(store.windowLabelWidth).card, 110, accuracy: 0.001)
+
+        // Reset automatic width leaves fixed width intact.
+        coordinator.setAutomaticWindowLabelWidth(.default)
+        XCTAssertEqual(store.automaticWindowLabelWidth, .default)
+        XCTAssertEqual(FixedLabelLayout(store.windowLabelWidth).card, 110, accuracy: 0.001)
         XCTAssertNil(session.active)
     }
 
@@ -240,7 +341,8 @@ final class SettingsCoordinatorTests: XCTestCase {
         let recommendations = WelcomeGuideSelection(
             hidesDock: false,
             usesScaleMinimizeEffect: true,
-            minimizesIntoAppIcon: true
+            minimizesIntoAppIcon: true,
+            stopsAttentionBounce: false
         ).recommendations(hideDelay: AppSettingsStore.neverWakeDelay)
         let outcome = await coordinator.applyNativeDock(recommendations: recommendations)
 
@@ -283,6 +385,223 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertEqual(outcome.resolvedDelay, 0.5)
         XCTAssertTrue(native.appliedDelays.isEmpty)
         XCTAssertEqual(store.nativeDockAutoHideDelay, 0.5)
+    }
+
+    func testQuitRestorePromptUsesLiveDockStateAndSkipsReadWhenSuppressed() async {
+        let store = makeStore(nativeDelay: AppSettingsStore.neverHideDelay)
+        let native = NativeDockServiceStub(states: [
+            .init(enabled: true, delay: 999),
+            .init(enabled: false, delay: 999),
+            .init(enabled: true, delay: 999),
+        ])
+        let coordinator = makeCoordinator(store: store, native: native)
+
+        let initiallyPrompts = await coordinator.shouldPromptNativeDockRestoreOnQuit()
+        let promptsAfterDockShown = await coordinator.shouldPromptNativeDockRestoreOnQuit()
+        store.setSuppressQuitRestorePrompt(true)
+        let promptsAfterOptOut = await coordinator.shouldPromptNativeDockRestoreOnQuit()
+
+        XCTAssertTrue(initiallyPrompts)
+        XCTAssertFalse(promptsAfterDockShown)
+        XCTAssertFalse(promptsAfterOptOut)
+        XCTAssertEqual(native.states.count, 1)
+    }
+
+    func testMenuQuitWithoutPromptSchedulesTerminationAndKeepsGuardUntilRefused() async {
+        let store = makeStore()
+        let native = NativeDockServiceStub(states: [.init(enabled: false, delay: nil)])
+        var scheduled = 0
+        var didReturn: (@MainActor () -> Void)?
+        let menu = makeQuitMenu(store: store, native: native, onQuit: {
+            scheduled += 1
+            didReturn = $0
+        }, prompt: {
+            XCTFail("Visible Dock must not prompt")
+            return .cancel
+        })
+
+        await menu.quitFromMenu()
+        XCTAssertEqual(scheduled, 1)
+        XCTAssertTrue(menu.quitInFlight)
+        await menu.quitFromMenu()
+        XCTAssertEqual(scheduled, 1)
+        XCTAssertNotNil(didReturn)
+        didReturn?()
+        XCTAssertFalse(menu.quitInFlight)
+        await menu.quitFromMenu()
+        XCTAssertEqual(scheduled, 2)
+        XCTAssertTrue(menu.quitInFlight)
+    }
+
+    func testMenuQuitRestoresBeforeSchedulingTermination() async {
+        let store = makeStore()
+        let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999)])
+        var scheduled = 0
+        let menu = makeQuitMenu(store: store, native: native, onQuit: { _ in
+            XCTAssertEqual(native.restoreCount, 1)
+            scheduled += 1
+        }, prompt: { .restore })
+
+        await menu.quitFromMenu()
+
+        XCTAssertEqual(scheduled, 1)
+        XCTAssertTrue(menu.quitInFlight)
+        XCTAssertFalse(store.suppressQuitRestorePrompt)
+    }
+
+    func testMenuQuitWithoutRestoringPersistsSuppressionOnlyWhenChecked() async {
+        for suppress in [false, true] {
+            let store = makeStore()
+            let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999)])
+            var scheduled = 0
+            let menu = makeQuitMenu(store: store, native: native, onQuit: { _ in
+                scheduled += 1
+            }, prompt: { .quitWithoutRestoring(suppressPrompt: suppress) })
+
+            await menu.quitFromMenu()
+
+            XCTAssertEqual(scheduled, 1)
+            XCTAssertEqual(native.restoreCount, 0)
+            XCTAssertTrue(menu.quitInFlight)
+            XCTAssertEqual(store.suppressQuitRestorePrompt, suppress)
+        }
+    }
+
+    func testMenuQuitCancelResetsGuardAndAllowsRetry() async {
+        let store = makeStore()
+        let native = NativeDockServiceStub(states: [
+            .init(enabled: true, delay: 999), .init(enabled: true, delay: 999),
+        ])
+        var prompts = 0
+        let menu = makeQuitMenu(store: store, native: native, onQuit: { _ in
+            XCTFail("Cancel must not schedule termination")
+        }, prompt: {
+            prompts += 1
+            return .cancel
+        })
+
+        await menu.quitFromMenu()
+        XCTAssertFalse(menu.quitInFlight)
+        await menu.quitFromMenu()
+        XCTAssertFalse(menu.quitInFlight)
+        XCTAssertEqual(prompts, 2)
+        XCTAssertEqual(native.restoreCount, 0)
+        XCTAssertFalse(store.suppressQuitRestorePrompt)
+    }
+
+    func testMenuQuitRefusalResetsGuardOnBothPromptedExitBranches() async {
+        for choice: StatusMenuController.QuitChoice in [.restore, .quitWithoutRestoring(suppressPrompt: false)] {
+            let store = makeStore()
+            let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999)])
+            var didReturn: (@MainActor () -> Void)?
+            let menu = makeQuitMenu(store: store, native: native, onQuit: { didReturn = $0 }, prompt: { choice })
+
+            await menu.quitFromMenu()
+            XCTAssertTrue(menu.quitInFlight)
+            XCTAssertNotNil(didReturn)
+            didReturn?()
+            XCTAssertFalse(menu.quitInFlight)
+        }
+    }
+
+    func testMenuQuitRestoreFailureShowsErrorAndPromptsAgainBeforeCancelling() async {
+        let store = makeStore()
+        let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999)])
+        native.applyError = TestError.failed
+        var prompts = 0
+        var errors = 0
+        let menu = makeQuitMenu(store: store, native: native, onQuit: { _ in
+            XCTFail("Failed restore must not schedule termination")
+        }, prompt: {
+            prompts += 1
+            return prompts == 1 ? .restore : .cancel
+        }, showError: { _, _ in errors += 1 })
+
+        await menu.quitFromMenu()
+
+        XCTAssertEqual(prompts, 2)
+        XCTAssertEqual(errors, 1)
+        XCTAssertEqual(native.restoreCount, 1)
+        XCTAssertFalse(menu.quitInFlight)
+    }
+
+    private func makeQuitMenu(
+        store: AppSettingsStore,
+        native: NativeDockPreferencesServicing,
+        onQuit: @escaping StatusMenuController.TerminationScheduler,
+        prompt: @escaping @MainActor () async -> StatusMenuController.QuitChoice,
+        showError: @escaping @MainActor (String, String) async -> Void = { _, _ in XCTFail("Unexpected alert") }
+    ) -> StatusMenuController {
+        StatusMenuController(
+            store: store,
+            menuBarIconStore: MenuBarIconStore(
+                defaults: UserDefaults(suiteName: UUID().uuidString)!,
+                file: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+                queue: .global(qos: .utility)
+            ),
+            settingsCoordinator: makeCoordinator(store: store, native: native),
+            isAccessibilityTrusted: { true },
+            onShowDebugConsole: {},
+            onExportDebugSnapshot: {},
+            onShowSettings: {},
+            onQuit: onQuit,
+            hotKeyGlyphs: { "" },
+            promptQuit: prompt,
+            showError: showError
+        )
+    }
+
+    func testNativeDockRestoreRejectsSandboxWithoutReadingOrWriting() async {
+        let store = makeStore(nativeDelay: 0.6)
+        let native = NativeDockServiceStub(isAvailable: false, states: [.init(enabled: true, delay: 999)])
+        let coordinator = makeCoordinator(store: store, native: native)
+
+        let outcome = await coordinator.restoreNativeDockAutohide()
+
+        guard case .sandboxed? = outcome.error as? NativeDockPreferencesError else {
+            return XCTFail("Expected a sandbox error")
+        }
+        XCTAssertEqual(native.restoreCount, 0)
+        XCTAssertEqual(native.states.count, 1)
+        XCTAssertEqual(outcome.resolvedDelay, 0.6)
+        XCTAssertEqual(store.nativeDockAutoHideDelay, 0.6)
+    }
+
+    func testNativeDockRestoreUpdatesMirrorFromReadbackOrSuccessfulTarget() async {
+        for (readback, expected) in [
+            (NativeDockAutohideState(enabled: false, delay: nil), AppSettingsStore.neverHideDelay),
+            (NativeDockAutohideState(enabled: true, delay: 0.7), 0.7),
+            (nil, AppSettingsStore.neverHideDelay),
+        ] {
+            let store = makeStore(nativeDelay: 0.5)
+            let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999), readback])
+            let coordinator = makeCoordinator(store: store, native: native)
+
+            let outcome = await coordinator.restoreNativeDockAutohide()
+
+            XCTAssertNil(outcome.error)
+            XCTAssertEqual(native.restoreCount, 1)
+            XCTAssertTrue(native.appliedRecommendations.isEmpty)
+            XCTAssertTrue(native.states.isEmpty)
+            XCTAssertEqual(outcome.resolvedDelay, expected)
+            XCTAssertEqual(store.nativeDockAutoHideDelay, expected)
+        }
+    }
+
+    func testNativeDockRestoreReturnsFailureAndUsesReadbackOrLivePrevious() async {
+        for (readback, expected) in [(NativeDockAutohideState(enabled: false, delay: 999), -1.0), (nil, 999.0)] {
+            let store = makeStore(nativeDelay: 0.5)
+            let native = NativeDockServiceStub(states: [.init(enabled: true, delay: 999), readback])
+            native.applyError = TestError.failed
+            let coordinator = makeCoordinator(store: store, native: native)
+
+            let outcome = await coordinator.restoreNativeDockAutohide()
+
+            XCTAssertEqual(outcome.error as? TestError, .failed)
+            XCTAssertEqual(native.restoreCount, 1)
+            XCTAssertEqual(outcome.resolvedDelay, expected)
+            XCTAssertEqual(store.nativeDockAutoHideDelay, expected)
+        }
     }
 
     func testOlderLaunchRefreshCannotOverwriteNewerResult() async {
@@ -342,6 +661,42 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertEqual(native.appliedDelays, [0.9])
         XCTAssertEqual(outcome.resolvedDelay, 0.9)
         XCTAssertEqual(store.nativeDockAutoHideDelay, 0.9)
+    }
+
+    func testNativeDockRestoreSharesWriteLockAndInvalidatesOlderRefresh() async {
+        let reader = ControlledNativeDockStateReader()
+        let native = ControlledNativeDockService(reader: reader)
+        let store = makeStore(nativeDelay: 0.5)
+        let coordinator = makeCoordinator(store: store, native: native)
+
+        let prewarm = Task { await coordinator.reconcileNativeDockMirror() }
+        await reader.waitForReadCount(1)
+        let restore = Task { await coordinator.restoreNativeDockAutohide() }
+        await reader.waitForReadCount(2)
+
+        let overlappingApply = await coordinator.applyNativeDock(recommendations: .init(
+            autoHideDelay: nil,
+            minimizeEffectScale: true,
+            minimizeIntoAppIcon: false,
+            disableAttentionBounce: false
+        ))
+        switch overlappingApply.error as? NativeDockPreferencesError {
+        case .writeInProgress?: break
+        default:
+            XCTFail("Expected an in-flight error")
+        }
+        XCTAssertTrue(native.appliedRecommendations.isEmpty)
+        await reader.resume(id: 1, state: .init(enabled: true, delay: 999))
+        await reader.waitForReadCount(3)
+        await reader.resume(id: 2, state: .init(enabled: false, delay: nil))
+        let outcome = await restore.value
+        XCTAssertNil(outcome.error)
+        XCTAssertEqual(native.restoreCount, 1)
+
+        await reader.resume(id: 0, state: .init(enabled: true, delay: 0.2))
+        let prewarmAccepted = await prewarm.value
+        XCTAssertFalse(prewarmAccepted)
+        XCTAssertEqual(store.nativeDockAutoHideDelay, AppSettingsStore.neverHideDelay)
     }
 
     /// 两套界面共用同一个更新器：菜单和设置窗口各点一次「检查更新」，
@@ -444,7 +799,7 @@ final class SettingsCoordinatorTests: XCTestCase {
     private func makeCoordinator(
         store: AppSettingsStore? = nil,
         launch: LaunchServiceStub? = nil,
-        native: NativeDockServiceStub? = nil,
+        native: NativeDockPreferencesServicing? = nil,
         updates: UpdateControlStub? = nil,
         subscriptions: SubscriptionSubmitterStub? = nil,
         feedback: FeedbackSubmitterStub? = nil,
@@ -501,6 +856,7 @@ private final class NativeDockServiceStub: NativeDockPreferencesServicing {
     var applyError: Error?
     var appliedDelays: [Double] = []
     var appliedRecommendations: [NativeDockRecommendations] = []
+    private(set) var restoreCount = 0
 
     init(isAvailable: Bool = true, states: [NativeDockAutohideState?] = []) {
         self.isAvailable = isAvailable
@@ -515,6 +871,11 @@ private final class NativeDockServiceStub: NativeDockPreferencesServicing {
     func apply(recommendations: NativeDockRecommendations) throws {
         appliedRecommendations.append(recommendations)
         if let delay = recommendations.autoHideDelay { appliedDelays.append(delay) }
+        if let applyError { throw applyError }
+    }
+
+    func restoreAutohideToSystemDefault() async throws {
+        restoreCount += 1
         if let applyError { throw applyError }
     }
 
@@ -582,6 +943,7 @@ private final class ControlledNativeDockService: NativeDockPreferencesServicing 
     private let reader: ControlledNativeDockStateReader
     private(set) var appliedDelays: [Double] = []
     private(set) var appliedRecommendations: [NativeDockRecommendations] = []
+    private(set) var restoreCount = 0
 
     init(reader: ControlledNativeDockStateReader) {
         self.reader = reader
@@ -593,6 +955,7 @@ private final class ControlledNativeDockService: NativeDockPreferencesServicing 
         appliedRecommendations.append(recommendations)
         if let delay = recommendations.autoHideDelay { appliedDelays.append(delay) }
     }
+    func restoreAutohideToSystemDefault() async throws { restoreCount += 1 }
     func currentAutohideState() async -> NativeDockAutohideState? { await reader.read() }
     func openSystemSettings() -> Bool { true }
 }

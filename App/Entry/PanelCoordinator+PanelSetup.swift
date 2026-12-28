@@ -71,7 +71,7 @@ extension PanelCoordinator {
             onAppGapPresenceChange: { [weak self] in
                 DispatchQueue.main.async { self?.relayout(animated: true) }
             }
-        ).environmentObject(runtime).environmentObject(drawerStore).environmentObject(messagingStore).environmentObject(badgeStore).environmentObject(stripOrderStore).environmentObject(pinnedFolderStore).environmentObject(folderCoverStore).environmentObject(shelfStore).environmentObject(dragController).environmentObject(keptAppStore).environmentObject(runningApplicationStore).environmentObject(appMembershipController).environmentObject(settingsStore).environmentObject(displayTopologyStore)
+        ).environmentObject(stripFeed).environmentObject(drawerStore).environmentObject(messagingStore).environmentObject(badgeStore).environmentObject(stripOrderStore).environmentObject(pinnedFolderStore).environmentObject(folderCoverStore).environmentObject(shelfStore).environmentObject(dragController).environmentObject(keptAppStore).environmentObject(runningApplicationStore).environmentObject(appMembershipController).environmentObject(settingsStore).environmentObject(displayTopologyStore)
             .modifier(PanelHeightResizeModifier(presentation: heightResizePresentation)))
         hosting.autoresizingMask = [.width, .height]
         // Prevent NSHostingView from adding its own opaque background over the blur
@@ -184,11 +184,11 @@ extension PanelCoordinator {
         }
     }
 
-    /// App bundles dropped from Finder onto the capsule (`.front`) or into the open drawer (where
-    /// the pointer was): into the drawer in drag order, with kept turned on — as a drag into the
-    /// drawer does (`Docs/27`). An app already on the bar leaves it through the projections, as
-    /// when its card is stashed.
-    func stashDroppedApplications(_ urls: [URL], placement: DrawerAppDrop.Placement) {
+    /// App bundles dropped from Finder onto the capsule (`placement` nil: newcomers last, apps
+    /// already in the drawer stay put) or into the open drawer (where the pointer was): into the
+    /// drawer in drag order, with kept turned on — as a drag into the drawer does (`Docs/27`). An
+    /// app already on the bar leaves it through the projections, as when its card is stashed.
+    func stashDroppedApplications(_ urls: [URL], placement: DrawerAppDrop.Placement?) {
         externalDragDropped()
         let paths = urls.map(\.path)
         // Reading Info.plist is disk I/O: user actions run on `actionQueue`, never the cooperative pool.
@@ -209,13 +209,13 @@ extension PanelCoordinator {
     }
 
     /// The store half of both drops. Never sends `.dropped`: that belongs to the moment of release.
-    private func landDroppedApplications(_ bundleIDs: [String], placement: DrawerAppDrop.Placement) {
+    private func landDroppedApplications(_ bundleIDs: [String], placement: DrawerAppDrop.Placement?) {
         var seen = Set<String>()
         let ids = bundleIDs.filter { KeptAppStore.canKeep($0) && seen.insert($0).inserted }
         guard !ids.isEmpty else { return }
         // Order first: `reconciled(members:)` appends a member it has no place for, so a
         // new member added before its place exists shows up last for a frame.
-        drawerOrderStore.place(ids, at: placement)
+        if let placement { drawerOrderStore.place(ids, at: placement) }
         for id in ids {
             appMembershipController.moveToDrawer(id)
             appMembershipController.setKept(id, enabled: true)
@@ -236,9 +236,11 @@ extension PanelCoordinator {
                     self?.onRequestTaskbarMenu?(event, view)
                 },
                 usesLiquidGlass: usesLiquidGlass,
+                capsuleSurfaceID: "capsule-" + stripSurfaceID,
+                isDrawerOpen: { [weak self] in self?.drawerPanel?.isVisible == true },
                 action: { [weak self] in self?.toggleDrawer() },
                 onPrimaryAction: { [weak self] in self?.closeDrawerAfterAction() },
-                onDropApplications: { [weak self] urls in self?.stashDroppedApplications(urls, placement: .front) },
+                onDropApplications: { [weak self] urls in self?.stashDroppedApplications(urls, placement: nil) },
                 onExternalDragHover: { [weak self] over in self?.externalDragHover(.capsule, over) }
             )
                 .environmentObject(runtime)

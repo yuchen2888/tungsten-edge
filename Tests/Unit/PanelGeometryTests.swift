@@ -2,22 +2,91 @@ import CoreGraphics
 import XCTest
 
 final class PanelGeometryTests: XCTestCase {
-    func testWindowLabelWidthClampsRoundsAndRejectsNonFiniteValues() {
-        for (raw, expected): (CGFloat, CGFloat) in [(-1, 40), (39.9, 40), (40, 40),
-            (139.49, 139), (139.5, 140), (240, 240), (240.8, 240), (999, 240),
-            (.nan, 140), (.infinity, 140), (-.infinity, 140)] {
-            XCTAssertEqual(WindowLabelWidth(clamping: raw).points, expected)
+    func testWindowLabelWidthClampsAndRejectsNonFiniteValues() {
+        for (raw, expected): (CGFloat, CGFloat) in [
+            (-1, 0), (0, 0), (0.4, 0.4), (13.9, 13.9),
+            (14, 14), (27.9, 27.9), (28, 28), (30, 30),
+            (74.49, 74.49), (74.5, 74.5), (150, 150), (150.8, 150), (999, 150),
+            (.nan, 75), (.infinity, 75), (-.infinity, 75)
+        ] {
+            XCTAssertEqual(WindowLabelWidth(clamping: raw).points, expected, "raw=\(raw)")
         }
+        XCTAssertTrue(WindowLabelWidth.iconOnly.isIconOnly)
+        XCTAssertFalse(WindowLabelWidth(clamping: WindowLabelWidth.standardMinimum).isIconOnly)
         XCTAssertEqual(ChipLabelSizing.default.width.points, 140)
+        XCTAssertEqual(WindowLabelWidth.default.points, 75)
         XCTAssertFalse(ChipLabelSizing.default.isFixed)
     }
 
     func testWindowLabelWidthScalesWithoutPrematureRounding() {
         for height in stride(from: 32, through: 120, by: 1) {
             let scale = DockPanelHeight(clamping: CGFloat(height)).scale
-            for width: CGFloat in [40, 140, 240] {
+            for width: CGFloat in [0, 28, 75, 150] {
                 XCTAssertEqual(WindowLabelWidth(clamping: width).scaled(by: scale), width * scale)
             }
+        }
+    }
+
+    func testAutomaticWindowLabelWidthClampsScalesAndKeepsDefaultCeiling() {
+        for (raw, expected): (CGFloat, CGFloat) in [
+            (-10, 60), (0, 60), (59.9, 60), (60, 60), (95.5, 95.5),
+            (140, 140), (220, 220), (220.5, 220), (500, 220),
+            (.nan, 140), (.infinity, 140), (-.infinity, 140)
+        ] {
+            XCTAssertEqual(AutomaticWindowLabelWidth(clamping: raw).points, expected, "raw=\(raw)")
+        }
+        XCTAssertEqual(AutomaticWindowLabelWidth.default.points, 140)
+        XCTAssertEqual(ChipLabelSizing.default.titleLimitPoints, 140)
+        for height in stride(from: 32, through: 120, by: 1) {
+            let scale = DockPanelHeight(clamping: CGFloat(height)).scale
+            for width: CGFloat in [60, 140, 220] {
+                let automatic = AutomaticWindowLabelWidth(clamping: width)
+                XCTAssertEqual(automatic.scaled(by: scale), width * scale)
+                XCTAssertEqual(ChipLabelSizing(automaticWidth: automatic).scaledTitleLimit(by: scale), width * scale)
+            }
+        }
+    }
+
+    func testAutomaticLabelPreviewStaysAdaptiveAndTracksCeiling() {
+        let available: CGFloat = 128
+        let atMin = AutomaticLabelPreviewLayout.pillWidths(available: available, maxWidth: AutomaticWindowLabelWidth(clamping: 60))
+        let atDefault = AutomaticLabelPreviewLayout.pillWidths(available: available, maxWidth: .default)
+        let atMax = AutomaticLabelPreviewLayout.pillWidths(available: available, maxWidth: AutomaticWindowLabelWidth(clamping: 220))
+
+        // Short pill stays naturally narrow across the full range and never shrinks into icon-only.
+        XCTAssertEqual(atMin[0], atDefault[0], accuracy: 0.0001)
+        XCTAssertEqual(atDefault[0], atMax[0], accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(atMin[0], AutomaticLabelPreviewLayout.minimumPillWidth)
+
+        // Long pill grows monotonically with the slider and stays wider than the short pill even at minimum.
+        XCTAssertGreaterThan(atMin[1], atMin[0])
+        XCTAssertGreaterThan(atDefault[1], atMin[1])
+        XCTAssertGreaterThan(atMax[1], atDefault[1])
+
+        // At default and maximum, all three pills keep distinct adaptive widths and fit within the card.
+        XCTAssertLessThan(atDefault[0], atDefault[2])
+        XCTAssertLessThan(atDefault[2], atDefault[1])
+        XCTAssertLessThan(atMax[0], atMax[2])
+        XCTAssertLessThan(atMax[2], atMax[1])
+        XCTAssertLessThanOrEqual(atMax.reduce(0, +), available + 0.001)
+    }
+
+    func testCardTravelIsLinearAndReversibleAcrossAllPhases() {
+        XCTAssertEqual(FixedLabelLayout(.default).card, 131)
+        XCTAssertEqual(FixedLabelLayout(.iconOnly).card, 40)
+        XCTAssertEqual(FixedLabelLayout(.iconOnly, selected: false).card, 84)
+        XCTAssertEqual(FixedLabelLayout.maximum, 206)
+        var previous = FixedLabelLayout(.iconOnly)
+        for step in 1...1660 {
+            let card = 40 + CGFloat(step) / 10
+            let layout = FixedLabelLayout(FixedLabelLayout.width(forCard: card))
+            XCTAssertEqual(layout.card, card, accuracy: 0.00001)
+            XCTAssertGreaterThanOrEqual(layout.plate, previous.plate)
+            XCTAssertLessThanOrEqual(layout.iconSize, previous.iconSize)
+            XCTAssertLessThan(abs(previous.iconSize - layout.iconSize), 0.13)
+            XCTAssertGreaterThanOrEqual(layout.iconCenter, layout.iconSize / 2)
+            XCTAssertLessThanOrEqual(layout.iconCenter + layout.iconSize / 2, layout.card)
+            previous = layout
         }
     }
 
@@ -391,6 +460,48 @@ final class PanelGeometryTests: XCTestCase {
         }
     }
 
+    func testCapsuleCatchStaysInsideThePlateAndShowsAroundTheCarriedIcon() {
+        typealias M = DrawerCapsulePreviewMetrics
+        // App icon assets carry ~9% transparent margin per side, and the artwork's own corners.
+        let artwork: CGFloat = 0.82
+        /// Farthest point of a rounded square's outer corner along the diagonal, per axis.
+        func corner(center: CGFloat, side: CGFloat, radius: CGFloat) -> CGFloat {
+            center + side / 2 - radius * (1 - 1 / 2.squareRoot())
+        }
+        func isInside(_ point: CGFloat, half: CGFloat, radius: CGFloat, margin: CGFloat) -> Bool {
+            (point - (half - radius)) * CGFloat(2).squareRoot() <= radius - margin
+        }
+        let plateHalf = DockPanelHeight.native.metrics.capsuleWidth / 2
+        let wellEdge = M.catchCenter + M.catchWellSize / 2
+        XCTAssertGreaterThanOrEqual(M.catchCenter - M.catchWellSize / 2, 0, "well reaches under the app cells")
+        XCTAssertLessThanOrEqual(wellEdge, plateHalf - 2)
+        XCTAssertTrue(isInside(corner(center: M.catchCenter, side: M.catchWellSize, radius: M.catchWellCornerRadius),
+                               half: plateHalf, radius: DockShape.panelCornerRadius, margin: 1))
+        let last = DrawerCapsulePaging.restPose(slot: M.limit - 1)
+        let shift = DrawerCapsulePaging.catchOffset(slot: M.limit - 1)
+        let side = M.miniIconSize * M.catchScale * artwork
+        XCTAssertTrue(isInside(corner(center: last.x + shift.width, side: side, radius: side * 0.225),
+                               half: wellEdge, radius: M.catchWellCornerRadius, margin: 0))
+        XCTAssertGreaterThan(M.catchScale, M.hoverScale)
+        XCTAssertGreaterThan(M.catchPitch, M.miniIconSize * M.catchScale)
+        XCTAssertGreaterThanOrEqual((M.catchWellSize - M.iconSize * artwork) / 2, 3)
+    }
+
+    func testCapsuleCatchAnswersOnlyOverAPopulatedMiniGrid() {
+        func catching(page: CGFloat, cell: Int?, count: Int) -> [Int] {
+            (0..<count).filter {
+                DrawerCapsulePaging.isCatching(index: $0, position: page, dropCell: cell, memberCount: count)
+            }
+        }
+        XCTAssertEqual(catching(page: 0, cell: 3, count: 8), [3, 4, 5, 6])
+        XCTAssertEqual(catching(page: 1, cell: 3, count: 8), [6, 7])
+        XCTAssertEqual(catching(page: 0, cell: 3, count: 4), [3])
+        XCTAssertEqual(catching(page: 2, cell: 3, count: 8), [])
+        XCTAssertEqual(catching(page: 0, cell: 3, count: 3), [])
+        for cell in [nil, 0, 1, 2] as [Int?] { XCTAssertEqual(catching(page: 0, cell: cell, count: 8), []) }
+        for slot in [0, 1, 2, 7] { XCTAssertEqual(DrawerCapsulePaging.catchOffset(slot: slot), .zero) }
+    }
+
     func testCapsulePagingSplitsMembersIntoThreesWithTheNextFourAsPreview() {
         let members = (0..<8).map { "app\($0)" }
         XCTAssertEqual(DrawerCapsulePaging.pageCount(memberCount: 0), 1)
@@ -555,6 +666,53 @@ final class PanelGeometryTests: XCTestCase {
         XCTAssertTrue(P.isHovered(index: 3, position: 1, hoveredCell: 0, memberCount: 4))
         XCTAssertFalse(P.isHovered(index: 3, position: 1, hoveredCell: 1, memberCount: 4))
         XCTAssertFalse(P.isHovered(index: 0, position: 0, hoveredCell: nil, memberCount: 4))
+    }
+
+    func testCapsuleCellsActOnTheirOwnByDefault() {
+        let cells = DrawerCapsuleInteraction(alwaysOpensDrawer: false)
+        XCTAssertTrue(cells.hasAppCells)
+        XCTAssertTrue(cells.pagesByScroll)
+        XCTAssertEqual(cells.tap(bundleID: "com.example.app", isMidTurn: false), .openApp("com.example.app"))
+        XCTAssertEqual(cells.tap(bundleID: nil, isMidTurn: false), .toggleDrawer)
+        // Mid-turn an app slot shows two pages at once: dropped, whether or not it holds an app.
+        XCTAssertEqual(cells.tap(bundleID: "com.example.app", isMidTurn: true), .ignore)
+        XCTAssertEqual(cells.tap(bundleID: nil, isMidTurn: true), .ignore)
+        XCTAssertTrue(cells.pressEnabled(isLaunching: false, isMidTurn: false))
+        XCTAssertFalse(cells.pressEnabled(isLaunching: true, isMidTurn: false))
+        XCTAssertFalse(cells.pressEnabled(isLaunching: false, isMidTurn: true))
+    }
+
+    func testCapsuleInDrawerButtonModeAlwaysTogglesTheDrawer() {
+        let button = DrawerCapsuleInteraction(alwaysOpensDrawer: true)
+        XCTAssertFalse(button.hasAppCells)
+        XCTAssertFalse(button.pagesByScroll)
+        for bundleID in ["com.example.app", nil] as [String?] {
+            for isMidTurn in [false, true] {
+                XCTAssertEqual(button.tap(bundleID: bundleID, isMidTurn: isMidTurn), .toggleDrawer)
+                for isLaunching in [false, true] {
+                    XCTAssertTrue(button.pressEnabled(isLaunching: isLaunching, isMidTurn: isMidTurn))
+                }
+            }
+        }
+    }
+
+    func testCapsuleWholeGridHoverReachesNoFurtherThanOneHoveredCell() {
+        typealias M = DrawerCapsulePreviewMetrics
+        let whole = DrawerCapsuleInteraction.wholeGridHoverScale
+        XCTAssertGreaterThan(whole, 1)
+        XCTAssertLessThan(whole, M.hoverScale)
+        let wholePress = DrawerCapsuleInteraction.wholeGridPressScale
+        XCTAssertGreaterThan(wholePress, ChipPressDecision.pressedScale)
+        XCTAssertLessThan(wholePress, 1)
+        // Outer icon edge from the capsule centre, at the native height: stays within a single
+        // hovered cell's reach so the whole-grid lift never crowds the capsule rim.
+        let pitch = M.iconSize + M.gridSpacing
+        let oneCell = pitch / 2 + M.iconSize / 2 * M.hoverScale
+        let grid = (pitch / 2 + M.iconSize / 2) * whole
+        XCTAssertLessThanOrEqual(grid, oneCell)
+        for height in sampleHeights {
+            XCTAssertLessThan(grid * height.scale, height.metrics.capsuleWidth / 2, "\(height.points)pt 整体放大顶到胶囊边")
+        }
     }
 
     func testEveryHeightLaysOutBottomAnchoredAndCentered() {

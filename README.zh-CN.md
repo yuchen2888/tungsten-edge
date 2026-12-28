@@ -87,6 +87,17 @@ brew install --cask tungsten-edge
 > 钨极已进入 Homebrew 官方 cask 源。以前的写法
 > `brew install --cask moonbai-studio/tungsten-edge/tungsten-edge` 仍然能用，装的也是官方这份。
 
+## 卸载
+
+- **钨极还在运行：** 在屏幕顶部的钨极状态栏菜单里点「退出 Tungsten Edge 钨极」。如果弹出询问，选「恢复 Dock 并退出」。然后把钨极拖进废纸篓；用 Homebrew 安装的，也可以运行 `brew uninstall --cask tungsten-edge`。
+- **钨极已经删掉：** 如果系统 Dock 仍然隐藏，打开「终端」，运行下面这一行，把自动隐藏设置恢复为系统默认：
+
+  ```bash
+  defaults write com.apple.dock autohide -bool false; defaults delete com.apple.dock autohide-delay 2>/dev/null; killall Dock
+  ```
+
+  按 **⌥⌘D** 可以立刻让 Dock 出现，但不会重置唤醒时间（例如「不唤醒」）。运行上面的命令才会清除自定义唤醒时间并关闭自动隐藏。
+
 ## 开启辅助功能权限
 
 钨极从 **v0.9.0 起已通过 Apple 签名与公证**，双击就能打开，不再需要右键放行。
@@ -152,6 +163,13 @@ brew install --cask tungsten-edge
 
 - **最小化窗口时使用 → 缩放效果**：「神奇效果」会把窗口一路吸到屏幕底边，正好扫过钨极；缩放效果更快，也不打架。
 - **将窗口最小化至应用程序图标 → 打开**：最小化的窗口在钨极上仍然是一枚芯片，Dock 右侧那份多余的缩略图就不必要了。
+
+## 评测与收录
+
+- [PureApp Reviews](https://www.pureapp.reviews/tungsten-edge-review-macos-per-window-taskbar/) —— Cliff Wade（2026 年 11 月 30 日）：「钨极是 macOS 上最好的按窗口显示的任务栏」（译自英文原文）。应用本身评分 4.6/5（计入评测者个人工作流适配度为 4.2/5），截至 2026 年 12 月 1 日为[该站最高应用评分](https://www.pureapp.reviews/apps/)。
+- [Brett Terpstra — Web Excursions](https://brettterpstra.com/2026/09/24/web-excursions-for-september-24th-2026/) —— 2026 年 9 月 24 日链接精选中列在首位。
+- [MacMagazine](https://macmagazine.com.br/post/2026/09/28/utilitario-facilita-encontrar-e-abrir-janelas-especificas-de-apps-no-macos/) —— 2026 年 9 月 28 日报道。
+- 收录于 [awesome-mac](https://github.com/jaywcjlove/awesome-mac/pull/2619) 和 [open-source-mac-os-apps](https://github.com/serhii-londar/open-source-mac-os-apps/pull/1394)。
 
 ## 社区
 

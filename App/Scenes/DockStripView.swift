@@ -5,7 +5,10 @@ import UniformTypeIdentifiers
 
 struct DockStripView: View {
     @Environment(\.isTaskbarLayoutChanging) var isTaskbarLayoutChanging
-    @EnvironmentObject var runtime: AppRuntime
+    /// Observed instead of `AppRuntime`: publishes only when what this bar draws changed
+    /// (`StripRefreshHub`). Every runtime read in the body still goes through `runtime`.
+    @EnvironmentObject var stripFeed: StripRuntimeFeed
+    var runtime: AppRuntime { stripFeed.runtime }
     @EnvironmentObject var drawerStore: DrawerStore
     @EnvironmentObject var messagingStore: MessagingAppStore
     @EnvironmentObject var badgeStore: BadgeStore
@@ -206,8 +209,7 @@ struct DockStripView: View {
         let projection = makeProjection()
         let _ = StripProjectionRegistry.shared.store(projection, surface: stripSurfaceID, displayUUID: displayUUID)
         let _ = HoverTrace.span("makeProjection", since: projectionStart)
-        // 「一次点击让整条重算了几次」——`DockStripView` 订阅整个 `AppRuntime`，
-        // 任何一个 `@Published` 变化都会打翻整条。默认关，`DOCK_HOVER_TRACE=1` 才记。
+        // 「一次点击让整条重算了几次」。默认关，`DOCK_HOVER_TRACE=1` 才记。
         let _ = HoverTrace.stripBody(items: projection.entries.count, surface: stripSurfaceID)
         return ZStack {
             // macOS 26 的 Liquid Glass 由统一底板接管；默认关闭，旧系统与未开关时仍是原毛玻璃。
@@ -728,7 +730,7 @@ struct DockStripView: View {
         switch payload.source {
         case .strip: return payload.id                       // 窗口卡 = chip token；保留占位 = "app-<bid>"
         case .messaging: return "msg-app-\(payload.bundleID)"
-        case .drawer, .folder: return nil
+        case .drawer, .folder, .capsule: return nil
         }
     }
 
@@ -768,7 +770,7 @@ struct DockStripView: View {
             case .strip:  return chipFrames[p.id].map(stripFrameToScreen)
             case .folder: return folderChipFrames[p.id].map(stripFrameToScreen)
             case .messaging: return messagingChipFrames[p.bundleID].map(stripFrameToScreen)
-            case .drawer: return nil   // 还没转正 → 落点在抽屉里，抽屉侧自己写
+            case .drawer, .capsule: return nil
             }
         }()
         dragController.setLandingAnchor(anchor, owner: .strip)
@@ -779,11 +781,10 @@ struct DockStripView: View {
     /// 是构造上成立的，不靠一张要人工维持的对照表（那种表这个仓库已经漏过两次：
     /// `ChipView.scale` 静默按中档渲染、消息区整个没有名字气泡）。
     ///
-    /// 环境对象要在这里重新注入：`ChipView` 有五个 `@EnvironmentObject`，少一个就崩。
+    /// 环境对象要在这里重新注入：`ChipView` 有四个 `@EnvironmentObject`，少一个就崩。
     private func carrierSnapshot(for entry: StripEntry, projection: StripProjection) -> CarrierSnapshot? {
         ChipSnapshotter.snapshot(
             of: stripEntryContent(entry, projection: projection, hovered: false, entrance: false)
-                .environmentObject(runtime)
                 .environmentObject(drawerStore)
                 .environmentObject(messagingStore)
                 .environmentObject(keptAppStore)
@@ -858,7 +859,7 @@ struct DockStripView: View {
     /// （`StripPointerBox`）。跑在 owner 门控之前：换手和「离开」都得由不认领的那条也能判。
     private func updateStripPresence() {
         let dc = dragController
-        guard let p = dc.draggingPayload, p.source != .drawer, dc.conversion == nil,
+        guard let p = dc.draggingPayload, [.strip, .messaging, .folder].contains(p.source), dc.conversion == nil,
               stripRootScreenRect != .zero else { return }
         // 跨屏拖窗（③④）的认领按**指针所在的屏**，不看条的判定框（owner 2026-09-03：「拖到 B 屏幕就落到
         // B 条，拖到 A 屏幕就落到 A 条」；之前要压进另一条的框才换手，B 屏空处松手会飞回 A）。
@@ -1114,6 +1115,7 @@ struct DockStripView: View {
                                                               bundleID: item.bundleIdentifier,
                                                               isDrawerMember: drawerStore.contains(item.bundleIdentifier ?? "")))
                                 dragController.beginDrag(payload: payload, stripSurfaceID: stripSurfaceID,
+                                                         stripDisplayUUID: displayUUID,
                                                          startScreenLocation: NSEvent.mouseLocation,
                                                          grabOffset: grab,
                                                          sourceScreenRect: slot.map(stripFrameToScreen) ?? .zero,
@@ -1161,6 +1163,7 @@ struct DockStripView: View {
                                                       visualKind: .messagingIcon,
                                                       canExternalDrop: true)
                             dragController.beginDrag(payload: payload, stripSurfaceID: stripSurfaceID,
+                                                         stripDisplayUUID: displayUUID,
                                                      startScreenLocation: NSEvent.mouseLocation,
                                                      grabOffset: grab,
                                                      sourceScreenRect: slot.map(stripFrameToScreen) ?? .zero,
@@ -1203,6 +1206,7 @@ struct DockStripView: View {
                                                           visualKind: .keptAppIcon,
                                                           canExternalDrop: true)
                                 dragController.beginDrag(payload: payload, stripSurfaceID: stripSurfaceID,
+                                                         stripDisplayUUID: displayUUID,
                                                          startScreenLocation: NSEvent.mouseLocation,
                                                          grabOffset: grab,
                                                          sourceScreenRect: slot.map(stripFrameToScreen) ?? .zero,
@@ -1255,6 +1259,7 @@ struct DockStripView: View {
                                                           visualKind: .folderChip,
                                                           canExternalDrop: false)
                                 dragController.beginDrag(payload: payload, stripSurfaceID: stripSurfaceID,
+                                                         stripDisplayUUID: displayUUID,
                                                          startScreenLocation: NSEvent.mouseLocation,
                                                          grabOffset: grab,
                                                          sourceScreenRect: slot.map(stripFrameToScreen) ?? .zero,
@@ -1343,7 +1348,8 @@ struct DockStripView: View {
             let windowBadge: String? = item.bundleIdentifier.flatMap { bid in
                 projection.badgeEntryIDByBundle[bid] == item.id ? badgeStore.badgesByBundleID[bid] : nil
             }
-            ChipView(item: item,
+            ChipView(runtime: runtime,
+                     item: item,
                      labelTitle: projection.labelTitleByChipID[item.id] ?? item.title,
                      scale: dockScale,
                      labelSizing: settingsStore.chipLabelSizing,
@@ -1352,10 +1358,12 @@ struct DockStripView: View {
                      // 只有 app-* 兜底卡（访达常驻 / 保留兜底）代表整个应用；普通窗口卡不列。
                      showsWindowListInMenu: item.isAppLevelFallback,
                      isFrontWindow: projection.frontWindowChipIDs.contains(item.id),
+                     optimisticState: runtime.optimisticStatesByWindowID[item.actionWindowID],
                      showRunningDot: true,
                      pulseNonce: chipPulseNonces[item.id] ?? 0,
                      badgeText: windowBadge,
                      slotHidden: projection.draggingID == item.id)
+                .equatable()
         case .divider:
             Rectangle()
                 .fill(theme.zoneDivider.color)
@@ -1415,15 +1423,17 @@ struct DockStripView: View {
                     // 运行中有主窗 → app chip 即主窗卡：标准 toggle + 完整窗口菜单。iconOnly 保持消息区
                     // 定宽图标行，运行点标记它是 app 入口。
                     // 消息区这张永远 `iconOnly`、不显示文字，标签给原始标题即可（`.help` 仍走 `fullTitle`）。
-                    ChipView(item: main, labelTitle: main.title,
+                    ChipView(runtime: runtime, item: main, labelTitle: main.title,
                              scale: dockScale, labelSizing: settingsStore.chipLabelSizing, hoverStyle: hoverStyle,
                              isHovered: hovered,
                              // 消息区图标恒代表整个应用（主窗开着也一样），列出全部窗口。
                              showsWindowListInMenu: true,
                              isFrontWindow: projection.frontWindowChipIDs.contains(main.id),
+                             optimisticState: runtime.optimisticStatesByWindowID[main.actionWindowID],
                              iconOnly: true, showRunningDot: true,
                              badgeText: badge,
                              slotHidden: draggingMessagingBundleID == bid)
+                        .equatable()
                 } else {
                     // 无主窗两态：运行中（关窗/常驻）→ 点击 reopen 主窗；未运行（图标下方无运行点）→ 点击启动。
                     // 统一模型下消息应用也有「在程序坞中保留」勾选（与「取消标记」并存），由纯投影决定。

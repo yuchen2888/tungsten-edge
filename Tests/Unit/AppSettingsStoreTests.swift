@@ -4,21 +4,78 @@ import XCTest
 
 @MainActor
 final class AppSettingsStoreTests: XCTestCase {
+    func testSuppressQuitRestorePromptIsNotRegisteredAndPersistsWhenChanged() {
+        let key = "com.tungsten.edge.nativeDock.suppressQuitRestorePrompt"
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertFalse(store.suppressQuitRestorePrompt)
+        XCTAssertNil(defaults.object(forKey: key))
+
+        store.setSuppressQuitRestorePrompt(true)
+        XCTAssertEqual(defaults.object(forKey: key) as? Bool, true)
+        XCTAssertTrue(AppSettingsStore(defaults: defaults).suppressQuitRestorePrompt)
+
+        store.setSuppressQuitRestorePrompt(false)
+        XCTAssertFalse(AppSettingsStore(defaults: defaults).suppressQuitRestorePrompt)
+    }
+
+    func testQuitRestorePromptRequiresWritableNeverWakeDockAndNoOptOut() {
+        let cases: [(writable: Bool, suppressed: Bool, state: NativeDockAutohideState?, expected: Bool)] = [
+            (true, false, .init(enabled: true, delay: 999), true),
+            (true, false, .init(enabled: true, delay: 1000), true),
+            (true, false, .init(enabled: true, delay: 998.9), false),
+            (true, false, .init(enabled: true, delay: 0.5), false),
+            (true, false, .init(enabled: true, delay: nil), false),
+            (true, false, .init(enabled: false, delay: 999), false),
+            (true, false, nil, false),
+            (false, false, .init(enabled: true, delay: 999), false),
+            (true, true, .init(enabled: true, delay: 999), false),
+        ]
+        for testCase in cases {
+            XCTAssertEqual(AutoHideToggleMenuModel.shouldPromptNativeDockRestoreOnQuit(
+                canWriteDockPreferences: testCase.writable,
+                suppressPrompt: testCase.suppressed,
+                dockState: testCase.state
+            ), testCase.expected, "\(testCase)")
+        }
+    }
+
     func testWindowLabelSizingDefaultsAndPersistence() {
         let defaults = makeDefaults()
         defaults.set("large", forKey: "com.tungsten.edge.dockSize")
         let store = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(store.chipLabelSizing, .default)
-        store.setWindowLabelWidth(WindowLabelWidth(clamping: 213.6))
-        store.setFixedWindowLabelWidth(true)
+        XCTAssertEqual(store.windowLabelWidth.points, 75)
+        store.setWindowLabelWidth(WindowLabelWidth(clamping: 127.6))
+        store.setWindowLabelMode(.fixedWidth)
         let reloaded = AppSettingsStore(defaults: defaults)
-        XCTAssertEqual(reloaded.windowLabelWidth.points, 214)
+        XCTAssertEqual(reloaded.windowLabelWidth.points, 127.6)
         XCTAssertTrue(reloaded.fixedWindowLabelWidth)
         store.setWindowLabelWidth(.default)
         XCTAssertTrue(store.fixedWindowLabelWidth)
-        XCTAssertEqual(defaults.double(forKey: "com.tungsten.edge.windowLabelWidth.points"), 140)
-        store.setFixedWindowLabelWidth(false)
+        XCTAssertEqual(defaults.double(forKey: "com.tungsten.edge.windowLabelWidth.points"), 75)
+        store.setWindowLabelMode(.automatic)
         XCTAssertEqual(AppSettingsStore(defaults: defaults).chipLabelSizing, .default)
+    }
+
+    func testAutomaticLabelsIgnoreTheSavedFixedWidth() {
+        let store = AppSettingsStore(defaults: makeDefaults())
+        store.setWindowLabelMode(.fixedWidth)
+        store.setWindowLabelWidth(.iconOnly)
+        XCTAssertEqual(store.chipLabelSizing.width, .iconOnly)
+        XCTAssertTrue(store.chipLabelSizing.isFixed)
+        XCTAssertTrue(store.chipLabelSizing.isIconOnly)
+        XCTAssertTrue(store.usesIconOnlyWindowLabels)
+        store.setWindowLabelMode(.automatic)
+        XCTAssertEqual(store.chipLabelSizing, .default)
+        XCTAssertFalse(store.usesIconOnlyWindowLabels)
+        XCTAssertEqual(store.windowLabelWidth, .iconOnly)
+        store.setWindowLabelMode(.iconOnly)
+        XCTAssertEqual(store.chipLabelSizing.width, .automatic)
+        XCTAssertTrue(store.usesIconOnlyWindowLabels)
+        store.setWindowLabelMode(.fixedWidth)
+        XCTAssertEqual(store.windowLabelWidth, .iconOnly)
+        XCTAssertTrue(store.usesIconOnlyWindowLabels)
     }
 
     func testStoredWindowLabelWidthRejectsInvalidTypesAndClampsNumericValues() {
@@ -28,10 +85,89 @@ final class AppSettingsStoreTests: XCTestCase {
             defaults.set(invalid, forKey: key)
             XCTAssertEqual(AppSettingsStore(defaults: defaults).windowLabelWidth, .default)
         }
-        for (raw, expected) in [(-10.0, 40.0), (80.5, 81), (500, 240)] {
+        for (raw, expected) in [
+            (-10.0, 0.0), (0.0, 0.0), (10.0, 10.0), (20.0, 20.0),
+            (28.0, 28.0), (30.0, 30.0), (80.5, 80.5), (500.0, 150.0), (240.0, 150.0)
+        ] {
             let defaults = makeDefaults()
             defaults.set(raw, forKey: key)
             XCTAssertEqual(AppSettingsStore(defaults: defaults).windowLabelWidth.points, expected)
+        }
+    }
+
+    func testWindowLabelWidthSurvivesTurningFixedWidthOffAndOn() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        store.setWindowLabelMode(.fixedWidth)
+        store.setWindowLabelWidth(WindowLabelWidth(clamping: 120))
+        store.setWindowLabelMode(.automatic)
+        XCTAssertFalse(store.fixedWindowLabelWidth)
+        XCTAssertEqual(store.windowLabelWidth.points, 120)
+        let reloaded = AppSettingsStore(defaults: defaults)
+        reloaded.setWindowLabelMode(.fixedWidth)
+        XCTAssertEqual(reloaded.windowLabelWidth.points, 120)
+        XCTAssertTrue(reloaded.fixedWindowLabelWidth)
+    }
+
+    func testAutomaticWindowLabelWidthDefaultsPersistsClampsAndStaysIndependent() {
+        let key = "com.tungsten.edge.windowLabelWidth.automatic.points"
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(store.automaticWindowLabelWidth, .default)
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 140)
+        XCTAssertNil(defaults.object(forKey: key), "default automatic ceiling is not written on init")
+        XCTAssertEqual(store.chipLabelSizing, .default)
+
+        // Adjusting automatic max width updates automatic sizing without touching fixed width or icon-only state.
+        store.setAutomaticWindowLabelWidth(AutomaticWindowLabelWidth(clamping: 205.5))
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 205.5)
+        XCTAssertEqual(store.windowLabelWidth, .default)
+        XCTAssertEqual(store.chipLabelSizing.titleLimitPoints, 205.5)
+        XCTAssertFalse(store.chipLabelSizing.isFixed)
+        XCTAssertFalse(store.usesIconOnlyWindowLabels)
+
+        // Switching to fixed width, collapsing it to 0pt, switching to iconOnly, and relaunching keeps both widths intact.
+        store.setWindowLabelMode(.fixedWidth)
+        store.setWindowLabelWidth(.iconOnly)
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 205.5)
+        XCTAssertTrue(store.usesIconOnlyWindowLabels)
+
+        store.setWindowLabelMode(.iconOnly)
+        XCTAssertEqual(store.automaticWindowLabelWidth.points, 205.5)
+        XCTAssertEqual(store.windowLabelWidth, .iconOnly)
+
+        let reloaded = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(reloaded.windowLabelMode, .iconOnly)
+        XCTAssertEqual(reloaded.automaticWindowLabelWidth.points, 205.5)
+        XCTAssertEqual(reloaded.windowLabelWidth, .iconOnly)
+
+        reloaded.setWindowLabelMode(.automatic)
+        XCTAssertEqual(reloaded.chipLabelSizing.titleLimitPoints, 205.5)
+        XCTAssertFalse(reloaded.chipLabelSizing.isFixed)
+        XCTAssertFalse(reloaded.usesIconOnlyWindowLabels)
+
+        // Even at the automatic minimum, Fit to title never enters icon-only mode.
+        reloaded.setAutomaticWindowLabelWidth(AutomaticWindowLabelWidth(clamping: AutomaticWindowLabelWidth.minimum))
+        XCTAssertEqual(reloaded.automaticWindowLabelWidth.points, 60)
+        XCTAssertFalse(reloaded.usesIconOnlyWindowLabels)
+        XCTAssertFalse(reloaded.chipLabelSizing.isIconOnly)
+
+        // Resetting automatic width leaves fixed width and mode untouched.
+        reloaded.setAutomaticWindowLabelWidth(.default)
+        XCTAssertEqual(reloaded.automaticWindowLabelWidth, .default)
+        XCTAssertEqual(reloaded.windowLabelWidth, .iconOnly)
+        XCTAssertEqual(reloaded.windowLabelMode, .automatic)
+
+        // Stored validation: rejects invalid types and clamps out-of-range numbers.
+        for invalid: Any in [true, "180", Double.nan, Double.infinity, -Double.infinity] {
+            let bad = makeDefaults()
+            bad.set(invalid, forKey: key)
+            XCTAssertEqual(AppSettingsStore(defaults: bad).automaticWindowLabelWidth, .default)
+        }
+        for (raw, expected) in [(-10.0, 60.0), (0.0, 60.0), (59.0, 60.0), (60.0, 60.0), (140.0, 140.0), (220.0, 220.0), (400.0, 220.0)] {
+            let bounded = makeDefaults()
+            bounded.set(raw, forKey: key)
+            XCTAssertEqual(AppSettingsStore(defaults: bounded).automaticWindowLabelWidth.points, expected)
         }
     }
 
@@ -47,14 +183,17 @@ final class AppSettingsStoreTests: XCTestCase {
             prepared = false
         }
         let widthSubscription = store.$windowLabelWidth.dropFirst().sink { _ in XCTAssertTrue(prepared) }
-        let fixedSubscription = store.$fixedWindowLabelWidth.dropFirst().sink { _ in XCTAssertTrue(prepared) }
-        defer { widthSubscription.cancel(); fixedSubscription.cancel() }
+        let automaticSubscription = store.$automaticWindowLabelWidth.dropFirst().sink { _ in XCTAssertTrue(prepared) }
+        let fixedSubscription = store.$windowLabelMode.dropFirst().sink { _ in XCTAssertTrue(prepared) }
+        defer { widthSubscription.cancel(); automaticSubscription.cancel(); fixedSubscription.cancel() }
         store.setWindowLabelWidth(.default)
-        store.setFixedWindowLabelWidth(false)
+        store.setAutomaticWindowLabelWidth(.default)
+        store.setWindowLabelMode(.automatic)
         XCTAssertEqual(commits, 0)
         store.setWindowLabelWidth(WindowLabelWidth(clamping: 40))
-        store.setFixedWindowLabelWidth(true)
-        XCTAssertEqual(commits, 2)
+        store.setAutomaticWindowLabelWidth(AutomaticWindowLabelWidth(clamping: 180))
+        store.setWindowLabelMode(.fixedWidth)
+        XCTAssertEqual(commits, 3)
     }
 
     func testTrashDefaultsIgnoreLegacyKeyAndPersistIndependently() {
@@ -172,6 +311,33 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertTrue(AppSettingsStore(defaults: defaults).frontWindowBar)
     }
 
+    func testDrawerCapsuleAlwaysOpensDrawerDefaultsToOffAndPersists() {
+        let key = "com.tungsten.edge.drawerCapsule.alwaysOpensDrawer"
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertFalse(store.drawerCapsuleAlwaysOpensDrawer, "默认关：升级后胶囊里的应用照旧直点")
+        XCTAssertNil(defaults.object(forKey: key), "默认值不落盘，缺键即关")
+
+        store.setDrawerCapsuleAlwaysOpensDrawer(true)
+        XCTAssertTrue(store.drawerCapsuleAlwaysOpensDrawer)
+        XCTAssertTrue(AppSettingsStore(defaults: defaults).drawerCapsuleAlwaysOpensDrawer, "打开后要跨重启保持")
+
+        store.setDrawerCapsuleAlwaysOpensDrawer(false)
+        XCTAssertFalse(AppSettingsStore(defaults: defaults).drawerCapsuleAlwaysOpensDrawer)
+    }
+
+    func testDrawerCapsuleAlwaysOpensDrawerPublishesOnlyRealChanges() {
+        let store = AppSettingsStore(defaults: makeDefaults())
+        var published = 0
+        let cancellable = store.$drawerCapsuleAlwaysOpensDrawer.dropFirst().sink { _ in published += 1 }
+        store.setDrawerCapsuleAlwaysOpensDrawer(false)
+        XCTAssertEqual(published, 0)
+        store.setDrawerCapsuleAlwaysOpensDrawer(true)
+        store.setDrawerCapsuleAlwaysOpensDrawer(true)
+        XCTAssertEqual(published, 1)
+        cancellable.cancel()
+    }
+
     func testShowShelfDefaultsToOnAndPersists() {
         let defaults = makeDefaults()
         XCTAssertTrue(AppSettingsStore(defaults: defaults).showShelf, "默认显示中转格，升级不改变现有观感")
@@ -239,9 +405,28 @@ final class AppSettingsStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testMenuAppearanceFreshInstallSeed() {
+        let fresh = makeDefaults()
+        let store = AppSettingsStore(defaults: fresh)
+        store.seedMenuAppearanceForFreshInstall(lineage: .pristine)
+        let reloaded = AppSettingsStore(defaults: fresh)
+        XCTAssertEqual(reloaded.hoverStyle, .standard)
+        XCTAssertTrue(reloaded.frontWindowBar)
+        reloaded.setHoverStyle(.quiet)
+        reloaded.setFrontWindowBar(false)
+        reloaded.seedMenuAppearanceForFreshInstall(lineage: .priorUse)
+        XCTAssertEqual(reloaded.hoverStyle, .quiet)
+        XCTAssertFalse(reloaded.frontWindowBar)
+        let prior = AppSettingsStore(defaults: makeDefaults())
+        prior.seedMenuAppearanceForFreshInstall(lineage: .priorUse)
+        XCTAssertEqual(prior.hoverStyle, .quiet)
+        XCTAssertFalse(prior.frontWindowBar)
+    }
+
+    @MainActor
     func testHoverStyleDefaultsToQuietAndPersists() {
         let defaults = makeDefaults()
-        XCTAssertEqual(AppSettingsStore(defaults: defaults).hoverStyle, .quiet, "全新安装不弹应用名气泡（owner 2026-09-01）")
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).hoverStyle, .quiet, "未播种时保留旧用户缺省值")
 
         let store = AppSettingsStore(defaults: defaults)
         store.setHoverStyle(.standard)
@@ -389,14 +574,16 @@ final class AppSettingsStoreTests: XCTestCase {
         let all = NativeDockPreferencesService.commands(for: NativeDockRecommendations(
             autoHideDelay: AppSettingsStore.neverWakeDelay,
             minimizeEffectScale: true,
-            minimizeIntoAppIcon: true
+            minimizeIntoAppIcon: true,
+            disableAttentionBounce: true
         ))
-        XCTAssertEqual(all.count, 5)
+        XCTAssertEqual(all.count, 6)
         XCTAssertEqual(all[0].arguments, ["write", "com.apple.dock", "autohide", "-bool", "true"])
         XCTAssertEqual(all[1].arguments, ["write", "com.apple.dock", "autohide-delay", "-float", "999.0"])
         XCTAssertEqual(all[2].arguments, ["write", "com.apple.dock", "mineffect", "-string", "scale"])
         XCTAssertEqual(all[3].arguments, ["write", "com.apple.dock", "minimize-to-application", "-bool", "true"])
-        XCTAssertEqual(all[4].executable, "/usr/bin/killall")
+        XCTAssertEqual(all[4].arguments, ["write", "com.apple.dock", "no-bouncing", "-bool", "true"])
+        XCTAssertEqual(all[5].executable, "/usr/bin/killall")
         XCTAssertEqual(all.filter { $0.executable == "/usr/bin/killall" }.count, 1)
     }
 
@@ -406,9 +593,11 @@ final class AppSettingsStoreTests: XCTestCase {
         let minimizeOnly = NativeDockPreferencesService.commands(for: NativeDockRecommendations(
             autoHideDelay: nil,
             minimizeEffectScale: true,
-            minimizeIntoAppIcon: true
+            minimizeIntoAppIcon: true,
+            disableAttentionBounce: false
         ))
         XCTAssertEqual(minimizeOnly.count, 3)
+        XCTAssertFalse(minimizeOnly.contains { $0.arguments.contains("no-bouncing") })
         XCTAssertFalse(minimizeOnly.contains { $0.arguments.contains("autohide") })
         XCTAssertFalse(minimizeOnly.contains { $0.arguments.contains("autohide-delay") })
         XCTAssertEqual(minimizeOnly.last?.executable, "/usr/bin/killall")
@@ -420,7 +609,8 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertTrue(NativeDockPreferencesService.commands(for: NativeDockRecommendations(
             autoHideDelay: nil,
             minimizeEffectScale: false,
-            minimizeIntoAppIcon: false
+            minimizeIntoAppIcon: false,
+            disableAttentionBounce: false
         )).isEmpty)
     }
 
@@ -434,6 +624,144 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertFalse(service.isAvailable)
         XCTAssertThrowsError(try service.apply(delay: 0.5))
         XCTAssertFalse(didRun)
+    }
+
+    func testNativeDockRestoreShowsDockEnablesAttentionBounceAndDeletesDelayWhenPresent() async throws {
+        for delayExists in [true, false] {
+            var commands: [[String]] = []
+            let service = NativeDockPreferencesService(
+                sandbox: SandboxEnvironment(isSandboxed: false),
+                runner: { executable, arguments in commands.append([executable] + arguments) },
+                autohideDelayExists: { delayExists }
+            )
+
+            try await service.restoreAutohideToSystemDefault()
+
+            var expected = [["/usr/bin/defaults", "write", "com.apple.dock", "autohide", "-bool", "false"]]
+            if delayExists {
+                expected.append(["/usr/bin/defaults", "delete", "com.apple.dock", "autohide-delay"])
+            }
+            expected.append(["/usr/bin/defaults", "write", "com.apple.dock", "no-bouncing", "-bool", "false"])
+            expected.append(["/usr/bin/killall", "Dock"])
+            XCTAssertEqual(commands, expected)
+        }
+    }
+
+    func testNativeDockRestoreDoesNotRunWhenWakeDelayExistenceIsUnreadable() async {
+        var commands: [[String]] = []
+        let service = NativeDockPreferencesService(
+            sandbox: SandboxEnvironment(isSandboxed: false),
+            runner: { executable, arguments in commands.append([executable] + arguments) },
+            autohideDelayExists: { nil }
+        )
+
+        do {
+            try await service.restoreAutohideToSystemDefault()
+            XCTFail("Expected an unreadable wake delay error")
+        } catch NativeDockPreferencesError.couldNotReadWakeDelay {
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        XCTAssertTrue(commands.isEmpty)
+    }
+
+    func testNativeDockRestoreIgnoresDeleteFailureWhenDelayIsAlreadyGone() async throws {
+        let delay = NativeDockDelayPresence()
+        var commands: [[String]] = []
+        let service = NativeDockPreferencesService(
+            sandbox: SandboxEnvironment(isSandboxed: false),
+            runner: { executable, arguments in
+                commands.append([executable] + arguments)
+                if arguments.first == "delete" {
+                    delay.remove()
+                    throw NativeDockPreferencesError.commandFailed(executable: executable, status: 1)
+                }
+            },
+            autohideDelayExists: { delay.exists }
+        )
+
+        try await service.restoreAutohideToSystemDefault()
+
+        XCTAssertEqual(commands, [
+            ["/usr/bin/defaults", "write", "com.apple.dock", "autohide", "-bool", "false"],
+            ["/usr/bin/defaults", "delete", "com.apple.dock", "autohide-delay"],
+            ["/usr/bin/defaults", "write", "com.apple.dock", "no-bouncing", "-bool", "false"],
+            ["/usr/bin/killall", "Dock"],
+        ])
+    }
+
+    func testNativeDockRestoreStopsBeforeRestartWhenAttentionBounceWriteFails() async {
+        var commands: [[String]] = []
+        let service = NativeDockPreferencesService(
+            sandbox: SandboxEnvironment(isSandboxed: false),
+            runner: { executable, arguments in
+                commands.append([executable] + arguments)
+                if arguments.contains("no-bouncing") {
+                    throw NativeDockPreferencesError.commandFailed(executable: executable, status: 1)
+                }
+            },
+            autohideDelayExists: { false }
+        )
+
+        do {
+            try await service.restoreAutohideToSystemDefault()
+            XCTFail("Expected an attention bounce write failure")
+        } catch NativeDockPreferencesError.commandFailed(let executable, let status) {
+            XCTAssertEqual(executable, "/usr/bin/defaults")
+            XCTAssertEqual(status, 1)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        XCTAssertEqual(commands, [
+            ["/usr/bin/defaults", "write", "com.apple.dock", "autohide", "-bool", "false"],
+            ["/usr/bin/defaults", "write", "com.apple.dock", "no-bouncing", "-bool", "false"],
+        ])
+    }
+
+    func testNativeDockRestoreDoesNotRunWhenSandboxed() async {
+        var commands: [[String]] = []
+        let service = NativeDockPreferencesService(
+            sandbox: SandboxEnvironment(isSandboxed: true),
+            runner: { executable, arguments in commands.append([executable] + arguments) },
+            autohideDelayExists: { true }
+        )
+
+        do {
+            try await service.restoreAutohideToSystemDefault()
+            XCTFail("Expected a sandboxed error")
+        } catch NativeDockPreferencesError.sandboxed {
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        XCTAssertTrue(commands.isEmpty)
+    }
+
+    func testNativeDockRestorePropagatesDeleteFailureWhenDelayStillExists() async {
+        var commands: [[String]] = []
+        let service = NativeDockPreferencesService(
+            sandbox: SandboxEnvironment(isSandboxed: false),
+            runner: { executable, arguments in
+                commands.append([executable] + arguments)
+                if arguments.first == "delete" {
+                    throw NativeDockPreferencesError.commandFailed(executable: executable, status: 1)
+                }
+            },
+            autohideDelayExists: { true }
+        )
+
+        do {
+            try await service.restoreAutohideToSystemDefault()
+            XCTFail("Expected the delete failure")
+        } catch NativeDockPreferencesError.commandFailed(let executable, let status) {
+            XCTAssertEqual(executable, "/usr/bin/defaults")
+            XCTAssertEqual(status, 1)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        XCTAssertEqual(commands, [
+            ["/usr/bin/defaults", "write", "com.apple.dock", "autohide", "-bool", "false"],
+            ["/usr/bin/defaults", "delete", "com.apple.dock", "autohide-delay"],
+        ])
     }
 
     @MainActor
@@ -1592,11 +1920,104 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: "com.tungsten.edge.windowLiftEnabled"))
     }
 
+    func testMultiDisplayExcludedDisplayUUIDsRoundTripsAndGuardsLastScreen() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertTrue(store.multiDisplayExcludedDisplayUUIDs.isEmpty)
+
+        store.toggleMultiDisplayScreen(uuid: "B", connectedUUIDs: ["A", "B"])
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["B"])
+        XCTAssertEqual(
+            AppSettingsStore(defaults: defaults).multiDisplayExcludedDisplayUUIDs,
+            ["B"]
+        )
+
+        // 不允许把最后一块在场屏也取消勾选
+        store.toggleMultiDisplayScreen(uuid: "A", connectedUUIDs: ["A", "B"])
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["B"])
+
+        // 重新启用 B
+        store.toggleMultiDisplayScreen(uuid: "B", connectedUUIDs: ["A", "B"])
+        XCTAssertTrue(store.multiDisplayExcludedDisplayUUIDs.isEmpty)
+    }
+
+    func testToggleMultiDisplayScreenWhenAllConnectedFallbackExcluded() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        // 先在三屏下排除 A、B，随后 C 被拔掉，在场仅剩 A、B（界面回落为全部勾选）
+        store.setMultiDisplayScreenEnabled("A", enabled: false, connectedUUIDs: ["A", "B", "C"])
+        store.setMultiDisplayScreenEnabled("B", enabled: false, connectedUUIDs: ["A", "B", "C"])
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["A", "B"])
+
+        // 此时点击 B 取消勾选，应保持 A 启用、仅排除 B
+        store.toggleMultiDisplayScreen(uuid: "B", connectedUUIDs: ["A", "B"])
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["B"])
+    }
+
+    func testToggleTaskbarScreenTransitionsBetweenFollowPinnedAndMultiDisplayPreservingMode() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        let screens = [
+            (uuid: "A", title: "Built-in"),
+            (uuid: "B", title: "LG"),
+            (uuid: "C", title: "Dell"),
+        ]
+        XCTAssertEqual(store.taskbarScreenPlacement, .followMouse)
+        XCTAssertEqual(store.lastMultiDisplayMode, .allScreensPerDisplay)
+
+        // 跟随 → 选一块屏 → 固定单屏
+        store.toggleTaskbarScreen(uuid: "A", name: "Built-in", connectedScreens: screens)
+        XCTAssertEqual(store.taskbarScreenPlacement, .pinned(PinnedScreenSelection(uuid: "A", name: "Built-in")))
+
+        // 再点唯一固定的 A → 保持不变
+        store.toggleTaskbarScreen(uuid: "A", name: "Built-in", connectedScreens: screens)
+        XCTAssertEqual(store.taskbarScreenPlacement, .pinned(PinnedScreenSelection(uuid: "A", name: "Built-in")))
+
+        // 再选 C → 进入多屏（沿用 lastMultiDisplayMode = .allScreensPerDisplay），只启用 A、C
+        store.toggleTaskbarScreen(uuid: "C", name: "Dell", connectedScreens: screens)
+        XCTAssertEqual(store.taskbarScreenPlacement, .allScreensPerDisplay)
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["B"])
+
+        // 切换多屏方式为镜像栏并持久化 lastMultiDisplayMode
+        store.setTaskbarScreenPlacement(.allScreens)
+        XCTAssertEqual(store.lastMultiDisplayMode, .allScreens)
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).lastMultiDisplayMode, .allScreens)
+
+        // 取消勾选 A → 只剩 C，自动回落为固定单屏 C
+        store.toggleTaskbarScreen(uuid: "A", name: "Built-in", connectedScreens: screens)
+        XCTAssertEqual(store.taskbarScreenPlacement, .pinned(PinnedScreenSelection(uuid: "C", name: "Dell")))
+        XCTAssertEqual(store.lastMultiDisplayMode, .allScreens)
+
+        // 切回跟随再重选两块屏 → 仍沿用上次的镜像栏
+        store.setTaskbarScreenPlacement(.followMouse)
+        store.toggleTaskbarScreen(uuid: "A", name: "Built-in", connectedScreens: screens)
+        store.toggleTaskbarScreen(uuid: "B", name: "LG", connectedScreens: screens)
+        XCTAssertEqual(store.taskbarScreenPlacement, .allScreens)
+        XCTAssertEqual(store.multiDisplayExcludedDisplayUUIDs, ["C"])
+    }
+
     private func makeDefaults() -> UserDefaults {
         let suiteName = "com.tungsten.edge.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         return defaults
+    }
+}
+
+private final class NativeDockDelayPresence: @unchecked Sendable {
+    private let lock = NSLock()
+    private var isPresent = true
+
+    var exists: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return isPresent
+    }
+
+    func remove() {
+        lock.lock()
+        defer { lock.unlock() }
+        isPresent = false
     }
 }
 

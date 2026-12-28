@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import AppKit
 import XCTest
 
 /// Continuous bar height: the two clamps plus the native baseline stand in for the old tiers.
@@ -18,22 +19,55 @@ final class WindowTitleTooltipTests: XCTestCase {
         }
     }
 
+    func testAutomaticMaxWidthKeepsShortTitlesNaturalAndCapsLongTitles() {
+        let shortTitle = "访达"
+        let mediumTitle = "Report.docx"
+        let longTitle = String(repeating: "Tungsten Edge Taskbar Window Title ", count: 6)
+
+        for height: CGFloat in [32, 46, 54, 70, 120] {
+            let scale = DockPanelHeight(clamping: height).scale
+            let shortIntrinsic = WindowTitleTextMetrics.intrinsicWidth(of: shortTitle, scale: scale)
+            let mediumIntrinsic = WindowTitleTextMetrics.intrinsicWidth(of: mediumTitle, scale: scale)
+
+            for ceiling: CGFloat in [60, 100, 140, 180, 220] {
+                let sizing = ChipLabelSizing(automaticWidth: AutomaticWindowLabelWidth(clamping: ceiling))
+                let scaledCeiling = ceiling * scale
+
+                // Short title stays naturally narrow and never truncates across the entire range.
+                XCTAssertFalse(ChipPillMetrics.labelTruncates(title: shortTitle, scale: scale, sizing: sizing))
+                XCTAssertEqual(ChipPillMetrics.labelWidth(title: shortTitle, scale: scale, sizing: sizing),
+                               ceil(shortIntrinsic))
+
+                // Medium title truncates only when its natural width exceeds the scaled ceiling.
+                XCTAssertEqual(ChipPillMetrics.labelTruncates(title: mediumTitle, scale: scale, sizing: sizing),
+                               mediumIntrinsic > scaledCeiling)
+                XCTAssertEqual(ChipPillMetrics.labelWidth(title: mediumTitle, scale: scale, sizing: sizing),
+                               ceil(min(mediumIntrinsic, scaledCeiling)))
+
+                // Long title truncates at the exact configured ceiling (including above 150pt fixed max).
+                XCTAssertTrue(ChipPillMetrics.labelTruncates(title: longTitle, scale: scale, sizing: sizing))
+                XCTAssertEqual(ChipPillMetrics.labelWidth(title: longTitle, scale: scale, sizing: sizing),
+                               ceil(scaledCeiling))
+            }
+        }
+    }
+
     func testAdaptiveAndFixedLabelGeometryIncludesEmptyAndShortTitles() {
         for height: CGFloat in [32, 40, 54, 63, 120] {
             let scale = DockPanelHeight(clamping: height).scale
-            for width: CGFloat in [40, 140, 240] {
+            for width: CGFloat in [28, 30, 75, 150] {
                 for fixed in [false, true] {
                     let sizing = ChipLabelSizing(width: WindowLabelWidth(clamping: width), isFixed: fixed)
                     for title in ["", "A", "Projects", String(repeating: "long title ", count: 20)] {
                         let intrinsic = WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale)
-                        let expectedLabel = ceil(fixed ? width * scale : min(intrinsic, width * scale))
+                        let expectedLabel = fixed ? width * scale : ceil(min(intrinsic, width * scale))
                         XCTAssertEqual(ChipPillMetrics.labelWidth(title: title, scale: scale, sizing: sizing), expectedLabel)
                         XCTAssertEqual(ChipPillMetrics.labelTruncates(title: title, scale: scale, sizing: sizing), intrinsic > width * scale)
                         let pillWidth = 48 * scale + expectedLabel
-                        XCTAssertEqual(ChipPillMetrics.width(title: title, scale: scale, sizing: sizing), pillWidth)
+                        XCTAssertEqual(ChipPillMetrics.width(title: title, scale: scale, sizing: sizing), pillWidth, accuracy: 0.00001)
                         let card = CGRect(x: 10, y: 20, width: pillWidth + 8 * scale, height: 54 * scale)
                         let pill = ChipPillMetrics.pillRect(inCard: card, title: title, scale: scale, sizing: sizing)
-                        XCTAssertEqual(pill.width, pillWidth)
+                        XCTAssertEqual(pill.width, pillWidth, accuracy: 0.00001)
                         XCTAssertEqual(pill.midX, card.midX, accuracy: 0.00001)
                         XCTAssertEqual(pill.minY, card.minY + 10 * scale, accuracy: 0.00001)
                         XCTAssertEqual(pill.height, 34 * scale)
@@ -64,6 +98,43 @@ final class WindowTitleTooltipTests: XCTestCase {
 
         XCTAssertLessThan(small, regular)
         XCTAssertLessThan(regular, large)
+    }
+
+    func testCachedWidthMatchesDirectMeasurement() {
+        for scale: CGFloat in [0.5, 0.8, 1, 1.5, 2.2] {
+            for title in ["", "◑ Build", "访达 Café", "Cafe\u{301}", "Café", "संदेश 👩🏽‍💻"] {
+                let expected = directWidth(of: title, scale: scale)
+                XCTAssertEqual(WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale), expected)
+                XCTAssertEqual(WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale), expected)
+            }
+        }
+    }
+
+    func testWarmWidthCacheCPUTime() {
+        let scale: CGFloat = 1.125
+        let titles = (0..<32).map { "◑ Build and test \($0) - Terminal" }
+        for title in titles { _ = WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale) }
+        _ = directWidth(of: titles[0], scale: scale)
+        func timed(_ width: (String) -> CGFloat) -> (total: CGFloat, nsPerCall: Double) {
+            let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            var total: CGFloat = 0
+            for _ in 0..<128 {
+                for title in titles { total += width(title) }
+            }
+            let elapsed = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start
+            return (total, Double(elapsed) / Double(128 * titles.count))
+        }
+        let direct = timed { directWidth(of: $0, scale: scale) }
+        let cached = timed { WindowTitleTextMetrics.intrinsicWidth(of: $0, scale: scale) }
+        XCTAssertEqual(cached.total, direct.total)
+        print("Title widths: \(direct.nsPerCall) direct, \(cached.nsPerCall) cached (thread CPU ns/call)")
+    }
+
+    private func directWidth(of title: String, scale: CGFloat) -> CGFloat {
+        let size = max(10, 12 * scale)
+        let base = NSFont.systemFont(ofSize: size, weight: .medium)
+        let rounded = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: size) }
+        return (title as NSString).size(withAttributes: [.font: rounded ?? base]).width
     }
 
     func testInStripTitleWidthTracksTheDockScale() {

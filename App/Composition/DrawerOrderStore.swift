@@ -47,17 +47,17 @@ final class DrawerOrderStore: ObservableObject {
         if next != order { order = next; persist() }
     }
 
-    /// Puts `ids` first, in that order (`DrawerAppDrop.frontOrder`). Ids not yet members are
+    /// Puts `ids` at `placement` as one block (`DrawerAppDrop.order`). Ids not yet members are
     /// placed too, so call it before adding them to `DrawerStore`.
-    func moveToFront(_ ids: [String]) {
-        place(ids, at: .front)
-    }
-
-    /// Puts `ids` at `placement` as one block (`DrawerAppDrop.order`); same contract as
-    /// `moveToFront`: call it before the ids join `DrawerStore`.
     func place(_ ids: [String], at placement: DrawerAppDrop.Placement) {
         let next = DrawerAppDrop.order(existing: order, dropped: ids, placement: placement)
         if next != order { order = next; persist() }
+    }
+
+    func applyCapsuleDrop(_ result: DragCapsuleDrop.Result) {
+        guard result.changesOrder, result.order != order else { return }
+        order = result.order
+        persist()
     }
 
     private func persist() {

@@ -1,13 +1,25 @@
 import CoreGraphics
 
 struct WindowLabelWidth: Equatable {
-    static let minimum: CGFloat = 40
-    static let maximum: CGFloat = 240
-    static let `default` = WindowLabelWidth(points: 140)
+    static let minimum: CGFloat = 0
+    /// Dragging Fixed width all the way left collapses titled cards into the icon-only presentation.
+    static let iconOnly = WindowLabelWidth(points: 0)
+    static let standardMinimum: CGFloat = 28
+    /// Upper bound of the fixed-width slider; a stored value above it reads back clamped.
+    static let maximum: CGFloat = 150
+    static let `default` = WindowLabelWidth(points: 75)
+    /// Automatic mode retains its original title ceiling independently of the fixed-width slider.
+    static let automatic = WindowLabelWidth(points: 140)
     let points: CGFloat
 
+    var isIconOnly: Bool { points == Self.minimum }
+
     init(clamping raw: CGFloat) {
-        points = raw.isFinite ? min(max(raw.rounded(), Self.minimum), Self.maximum) : Self.default.points
+        guard raw.isFinite else {
+            points = Self.default.points
+            return
+        }
+        points = min(max(raw, Self.minimum), Self.maximum)
     }
 
     private init(points: CGFloat) { self.points = points }
@@ -15,10 +27,136 @@ struct WindowLabelWidth: Equatable {
     func scaled(by scale: CGFloat) -> CGFloat { points * scale }
 }
 
+/// Title width ceiling for "Fit to title" mode (points at scale 1.0).
+/// Range 60…220 pt around the 140 pt default keeps short titles visibly narrower than capped
+/// ones and stays readable on 32–54 pt bars while letting long titles expand without dominating.
+struct AutomaticWindowLabelWidth: Equatable {
+    static let minimum: CGFloat = 60
+    static let maximum: CGFloat = 220
+    static let `default` = AutomaticWindowLabelWidth(points: 140)
+    let points: CGFloat
+
+    init(clamping raw: CGFloat) {
+        guard raw.isFinite else {
+            points = Self.default.points
+            return
+        }
+        points = min(max(raw, Self.minimum), Self.maximum)
+    }
+
+    private init(points: CGFloat) { self.points = points }
+
+    func scaled(by scale: CGFloat) -> CGFloat { points * scale }
+}
+
+/// Abstract three-pill widths for the "Fit to title" settings diagram: short stays naturally
+/// narrow while longer pills track the configured ceiling, never collapsing to icon-only.
+enum AutomaticLabelPreviewLayout {
+    static let naturalFractions: [CGFloat] = [0.19, 0.51, 0.30]
+    static let minimumCeilingFraction: CGFloat = 0.27
+    static let maximumCeilingFraction: CGFloat = 0.51
+    static let minimumPillWidth: CGFloat = 23
+
+    static func pillWidths(available: CGFloat, maxWidth: AutomaticWindowLabelWidth) -> [CGFloat] {
+        guard available > 0 else { return [0, 0, 0] }
+        let fraction = (maxWidth.points - AutomaticWindowLabelWidth.minimum)
+            / (AutomaticWindowLabelWidth.maximum - AutomaticWindowLabelWidth.minimum)
+        let ceilingFraction = minimumCeilingFraction
+            + (maximumCeilingFraction - minimumCeilingFraction) * fraction
+        let ceiling = max(minimumPillWidth, available * ceilingFraction)
+        return naturalFractions.map { natural in
+            min(max(minimumPillWidth, available * natural), ceiling)
+        }
+    }
+}
+
+/// The slider measures the entire card. Only the formerly unused interval below
+/// 28 needs a conversion to preserve existing preferences.
+struct FixedLabelLayout: Equatable {
+    static let minimum = ChipPillMetrics.cardWidth
+    static let chrome = 2 * (ChipPillMetrics.horizontalPadding + ChipPillMetrics.titledCardInset)
+        + ChipPillMetrics.iconSlot + ChipPillMetrics.iconSpacing
+    static let standard = chrome + WindowLabelWidth.standardMinimum
+    static let maximum = chrome + WindowLabelWidth.maximum
+    static let single: CGFloat = 62
+    let card: CGFloat
+
+    init(_ width: WindowLabelWidth, selected: Bool = true) {
+        let points = selected ? width.points : max(WindowLabelWidth.standardMinimum, width.points)
+        card = points >= WindowLabelWidth.standardMinimum
+            ? Self.chrome + points
+            : Self.minimum + points * (Self.standard - Self.minimum) / WindowLabelWidth.standardMinimum
+    }
+
+    static func width(forCard card: CGFloat) -> WindowLabelWidth {
+        WindowLabelWidth(clamping: card >= standard ? card - chrome
+            : (card - minimum) * WindowLabelWidth.standardMinimum / (standard - minimum))
+    }
+
+    private func progress(from start: CGFloat, to end: CGFloat) -> CGFloat {
+        let t = min(max((start - card) / (start - end), 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    static let titleStart = ChipPillMetrics.titledCardInset + ChipPillMetrics.horizontalPadding
+        + ChipPillMetrics.iconSlot + ChipPillMetrics.iconSpacing
+
+    // The 10pt font floor makes the minimum title run wider on short bars.
+    func titleFloor(scale: CGFloat) -> CGFloat {
+        WindowLabelWidth.standardMinimum * max(1, 10 / (12 * scale))
+    }
+
+    func initialProgress(scale: CGFloat) -> CGFloat {
+        let start = Self.chrome + titleFloor(scale: scale)
+        return progress(from: start, to: start - 12)
+    }
+
+    var tighten: CGFloat { progress(from: Self.standard, to: Self.single) }
+    var collapse: CGFloat { progress(from: Self.single, to: Self.minimum) }
+    var disc: CGFloat { progress(from: Self.single, to: 51) }
+    // Fade the plate from an 80 pt card down to the icon-only endpoint.
+    var plate: CGFloat { 1 - progress(from: 80, to: 41) }
+    var iconSize: CGFloat {
+        ChipPillMetrics.iconSlot + (ChipPillMetrics.bareIconSlot - ChipPillMetrics.iconSlot) * collapse
+    }
+    var iconCenter: CGFloat {
+        let start = ChipPillMetrics.titledCardInset + ChipPillMetrics.horizontalPadding
+            + ChipPillMetrics.iconSlot / 2
+        return start - 4 * tighten - collapse
+    }
+}
+
+enum WindowLabelMode: String, Equatable, CaseIterable {
+    case automatic, fixedWidth, iconOnly
+}
+
 struct ChipLabelSizing: Equatable {
     let width: WindowLabelWidth
+    /// Effective title width limit at scale 1.0 (fixed width in `.fixedWidth`, max title width in `.automatic`).
+    let titleLimitPoints: CGFloat
     let isFixed: Bool
-    static let `default` = ChipLabelSizing(width: .default, isFixed: false)
+    /// Omitted = false, the correct meaning for every call site that predates the icon-only mode.
+    var isIconOnly: Bool = false
+
+    init(width: WindowLabelWidth, isFixed: Bool, isIconOnly: Bool = false) {
+        self.width = width
+        self.titleLimitPoints = width.points
+        self.isFixed = isFixed
+        self.isIconOnly = isIconOnly
+    }
+
+    init(automaticWidth: AutomaticWindowLabelWidth, isIconOnly: Bool = false) {
+        self.width = .automatic
+        self.titleLimitPoints = automaticWidth.points
+        self.isFixed = false
+        self.isIconOnly = isIconOnly
+    }
+
+    func scaledTitleLimit(by scale: CGFloat) -> CGFloat {
+        titleLimitPoints * scale
+    }
+
+    static let `default` = ChipLabelSizing(automaticWidth: .default)
 }
 
 enum TaskbarLayoutKind: Equatable {
@@ -137,6 +275,17 @@ enum DrawerCapsulePreviewMetrics {
     static let hoverScale: CGFloat = 1.1
     static let bounceHeight: CGFloat = 3
 
+    // The mini grid while a dragged app icon is over it and a release would take it. The carried
+    // icon is as large as the whole cell and hides the mini icons under it, so the well has to
+    // reach past its artwork; both stay inside the plate's rounded corner
+    // (`PanelGeometryTests.testCapsuleCatchStaysInsideThePlateAndShowsAroundTheCarriedIcon`).
+    static let catchScale: CGFloat = 1.2
+    static let catchPitch: CGFloat = 10.8
+    static let catchWellSize: CGFloat = 24
+    static let catchWellCornerRadius: CGFloat = 10
+    /// Centre of the well and of the spread icons, from the capsule's centre on both axes.
+    static let catchCenter: CGFloat = 12
+
     /// The mini grid sits centred in one app cell and must not outgrow it.
     static var miniGridWidth: CGFloat {
         CGFloat(miniColumns) * miniIconSize + CGFloat(miniColumns - 1) * miniSpacing
@@ -144,6 +293,52 @@ enum DrawerCapsulePreviewMetrics {
 
     static var contentWidth: CGFloat {
         CGFloat(columns) * iconSize + CGFloat(columns - 1) * gridSpacing + 2 * gridPadding
+    }
+}
+
+/// What a click on one of the capsule's four hit cells does.
+enum DrawerCapsuleTap: Equatable {
+    case openApp(String)
+    case toggleDrawer
+    case ignore
+}
+
+/// How the capsule answers the pointer. By default every app cell is its own target (click,
+/// hover, press, name tooltip) and the wheel turns pages; with
+/// `AppSettingsStore.drawerCapsuleAlwaysOpensDrawer` on, the whole capsule is one drawer button.
+struct DrawerCapsuleInteraction: Equatable {
+    let alwaysOpensDrawer: Bool
+
+    /// Hover lift of the whole grid in drawer-button mode. Kept gentler than the 1.05 geometric
+    /// envelope (where the outer edge matches a single hovered cell at `hoverScale`), because
+    /// scaling all four cells together reads noticeably larger to the eye.
+    static let wholeGridHoverScale: CGFloat = 1.025
+
+    /// Press dip of the whole grid in drawer-button mode. Kept gentler than the 0.93 single-cell
+    /// dip (`ChipPressDecision.pressedScale`), because shrinking all four cells together reads
+    /// noticeably deeper to the eye.
+    static let wholeGridPressScale: CGFloat = 0.965
+
+    /// The three app cells are individually live (their own hover, press and tooltip).
+    var hasAppCells: Bool { !alwaysOpensDrawer }
+
+    /// Wheel / trackpad scrolling over the capsule turns pages.
+    var pagesByScroll: Bool { !alwaysOpensDrawer }
+
+    /// `bundleID` is the app shown in the clicked cell (nil for the expand cell or an empty one);
+    /// `isMidTurn` is true for an app slot while a page turn settles. Mid-turn such a slot shows
+    /// two pages at once, so a click there is a guess and is dropped; in drawer-button mode every
+    /// cell means the same thing and nothing is ever dropped.
+    func tap(bundleID: String?, isMidTurn: Bool) -> DrawerCapsuleTap {
+        if alwaysOpensDrawer { return .toggleDrawer }
+        if isMidTurn { return .ignore }
+        return bundleID.map(DrawerCapsuleTap.openApp) ?? .toggleDrawer
+    }
+
+    /// Press feedback only where a click does something. An app cell's click is a no-op during its
+    /// launch session or a turn; in drawer-button mode the click always toggles the drawer.
+    func pressEnabled(isLaunching: Bool, isMidTurn: Bool) -> Bool {
+        alwaysOpensDrawer || (!isLaunching && !isMidTurn)
     }
 }
 
@@ -277,6 +472,26 @@ enum DrawerCapsulePaging {
         let appsOnPage = min(M.appSlots, max(0, memberCount - page * M.appSlots))
         if (0..<M.appSlots).contains(slot) { return hoveredCell == slot }
         return (M.appSlots..<M.limit).contains(slot) && hoveredCell >= appsOnPage
+    }
+
+    /// Whether app `index` is one of the mini icons that spread to take a dragged icon. False past
+    /// the last mini icon, so a page without any never answers.
+    static func isCatching(index: Int, position: CGFloat, dropCell: Int?, memberCount: Int) -> Bool {
+        typealias M = DrawerCapsulePreviewMetrics
+        guard dropCell == M.appSlots, index < memberCount else { return false }
+        let page = clampedPage(Int(position.rounded()), pageCount: pageCount(memberCount: memberCount))
+        return (M.appSlots..<M.limit).contains(index - page * M.appSlots)
+    }
+
+    /// How far a mini icon moves from its resting pose while the grid is catching.
+    static func catchOffset(slot: Int) -> CGSize {
+        typealias M = DrawerCapsulePreviewMetrics
+        guard (M.appSlots..<M.limit).contains(slot) else { return .zero }
+        let rest = restPose(slot: slot)
+        let cell = slot - M.appSlots
+        return CGSize(
+            width: M.catchCenter + (CGFloat(cell % M.miniColumns) - 0.5) * M.catchPitch - rest.x,
+            height: M.catchCenter + (CGFloat(cell / M.miniColumns) - 0.5) * M.catchPitch - rest.y)
     }
 
     private static func smoothstep(_ x: CGFloat) -> CGFloat {

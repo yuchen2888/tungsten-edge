@@ -24,14 +24,8 @@ extension DockStripView {
         // This is the only snapshot-to-strip conversion in one body evaluation. Everything below,
         // including drag callbacks captured by that body, consumes the same immutable projection.
         // The Trash chip stands in for Finder's Trash window, so that window gets no card of its own.
-        let trashAbsorbed = settingsStore.showTrash
-            ? TrashWindowAbsorption.absorbedWindowIDs(in: runtime.snapshot, trashTitles: TrashWindowLookup.liveTitles) : []
-        let stripSnapshot = settingsStore.showTrash
-            ? TrashWindowAbsorption.removing(
-                trashAbsorbed,
-                from: runtime.snapshot)
-            : runtime.snapshot
-        let snapshotItems = StripItem.items(from: stripSnapshot)
+        // Built once per snapshot for every bar (`StripRefreshHub.stripItems`).
+        let (trashAbsorbed, snapshotItems) = stripFeed.hub.stripItems(showTrash: settingsStore.showTrash)
         let snapshotBundleIDs = Set(snapshotItems.compactMap(\.bundleIdentifier))
         let hiddenBundleIDs = Set(snapshotItems.compactMap { item in
             item.status == "hidden" ? item.bundleIdentifier : nil
@@ -154,8 +148,15 @@ extension DockStripView {
                 return .unfiltered
             }
             let table = displayTopologyStore.table
+            let activeUUIDs = displayTopologyStore.activeMultiDisplayUUIDs.isEmpty
+                ? table.connectedUUIDs
+                : displayTopologyStore.activeMultiDisplayUUIDs
+            let fallbackUUID = displayTopologyStore.fallbackMultiDisplayUUID ?? table.primaryUUID
+            // `connectedUUIDs` 仍传物理在场屏全集：用户主动隐藏某块屏（例如主屏）的任务条时，
+            // 该屏上的窗口仍归属该屏，不灌进副屏任务条；只有真正未知归属 / 已断开屏的窗口才落到 `fallbackUUID`；
+            // 无窗口运行图标则按 `activeUUIDs` 改落启用栏。
             return StripDisplayFilter(scope: displayUUID, connectedUUIDs: table.connectedUUIDs,
-                                      primaryUUID: table.primaryUUID)
+                                      activeUUIDs: activeUUIDs, primaryUUID: fallbackUUID)
         }()
         // ④ 下正在拖动 / 归位飞行的那张窗口卡画在**认领**的那条上（指针悬上 B 条时 B 接管，B 开空槽、
         // A 合拢），不看归属键——归属键在松手搬完窗口之后才换。
@@ -327,7 +328,7 @@ extension DockStripView {
             appKeyByChipID: appKeys,
             labelTitleByChipID: labelTitleByChipID,
             entries: entries,
-            layoutKeys: entries.map(StripLayoutKey.init),
+            layoutKeys: entries.map { StripLayoutKey($0, iconOnlyLabels: settingsStore.usesIconOnlyWindowLabels) },
             messagingIDs: messagingIDs,
             draggingID: draggingID,
             badgeEntryIDByBundle: badgeEntryIDByBundle,

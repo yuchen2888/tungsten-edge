@@ -31,6 +31,100 @@ extension EnvironmentValues {
     }
 }
 
+// Keep the translation local to the badge. An explicit alignment guide can
+// propagate through an overlay and change its parent's alignment as well.
+private struct InitialPlacement: GeometryEffect {
+    let layout: FixedLabelLayout
+    let titleLeading: CGFloat
+    let scale: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let t = layout.collapse
+        let start = titleLeading - WindowInitialBadge.horizontalPadding * scale
+        let reference = max(layout.card, FixedLabelLayout.single) * scale
+        let gap = max(0, reference - start - size.width)
+        let x = layout.card * scale - size.width - gap * (1 - t)
+        let y = ((ChipPillMetrics.chipHeight / 2 - WindowInitialBadge.bottomInset) * scale - size.height / 2) * t
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: y))
+    }
+}
+
+struct FixedWindowTitle: View {
+    let title: String
+    let color: Color
+    let scale: CGFloat
+    let sizing: ChipLabelSizing
+    let chipID: String
+
+    var body: some View {
+        let layout = FixedLabelLayout(sizing.width)
+        let initial = layout.initialProgress(scale: scale)
+        let leading = (FixedLabelLayout.titleStart - 6 * layout.tighten) * scale
+        let width = layout.card * scale
+
+        Color.clear.frame(width: width, height: ChipPillMetrics.chipHeight * scale)
+            .overlay(alignment: .leading) {
+                if initial < 1 {
+                    // Keep a complete leading glyph while the ellipsis fades.
+                    let limit = max(sizing.width.points, layout.titleFloor(scale: scale))
+                    WindowChipTitleLabel(title: title, color: color, scale: scale,
+                                         sizing: ChipLabelSizing(width: .init(clamping: limit), isFixed: true),
+                                         chipID: chipID)
+                        .opacity(Double(1 - initial))
+                        .offset(x: leading)
+                }
+            }
+            .overlay(alignment: .leading) {
+                if initial > 0, let text = WindowInitialText.resolve(title: title) {
+                    WindowInitialBadge(text: text, scale: scale, progress: layout.disc, titleColor: color)
+                        .modifier(InitialPlacement(layout: layout, titleLeading: leading, scale: scale))
+                        .opacity(Double(initial))
+                }
+            }
+    }
+}
+
+struct WindowInitialBadge: View {
+    static let horizontalPadding: CGFloat = 4
+    static let bottomInset = ChipPillMetrics.badgeTopOffset + 5
+
+    let text: String
+    let scale: CGFloat
+
+    var progress: CGFloat = 1
+    var titleColor: Color = .black.opacity(0.8)
+
+    var body: some View {
+        let normal = max(10, 12 * scale)
+        let size = normal + (ChipPillMetrics.badgeFontSize * scale - normal) * progress
+        let shape = Capsule()
+        let head = String(text.prefix(1))
+        let tail = String(text.dropFirst())
+        let ink = Color.black.opacity(0.8)
+        let font = Font.system(size: size, weight: .medium, design: .rounded)
+        // Expanding the second initial inside the disc keeps the first on its original baseline.
+        let suffix = tail.isEmpty ? 0 : WindowTitleTextMetrics.intrinsicWidth(of: tail, scale: 1) * size / 12
+        let second = max(0, 2 * progress - 1)
+        let headColor = progress == 0 ? titleColor : Color(
+            nsColor: NSColor(titleColor).blended(withFraction: progress, of: NSColor(ink)) ?? NSColor(ink))
+        let glyph = Text(head) + Text(tail).foregroundColor(ink.opacity(Double(second)))
+        glyph
+            .font(font)
+            .foregroundColor(progress == 1 ? ink : headColor)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.trailing, -suffix * (1 - progress))
+            .padding(.horizontal, Self.horizontalPadding * scale)
+            .frame(minWidth: ChipPillMetrics.badgeMinimumSize * scale * progress,
+                   minHeight: ChipPillMetrics.badgeMinimumSize * scale)
+            .background {
+                shape.fill(Color(white: 0.97))
+                    .overlay(shape.strokeBorder(Color.black.opacity(0.18), lineWidth: 0.5))
+                    .opacity(Double(progress))
+            }
+    }
+}
+
 struct WindowChipTitleLabel: View {
     let title: String
     let color: Color
@@ -50,7 +144,7 @@ struct WindowChipTitleLabel: View {
                 .font(.system(size: max(10, 12 * scale), weight: .medium, design: .rounded))
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .frame(width: truncates ? sizing.width.scaled(by: scale) : nil,
+                .frame(width: truncates ? sizing.scaledTitleLimit(by: scale) : nil,
                        alignment: .leading)
                 .fixedSize(horizontal: !truncates, vertical: false)
                 .id(title)
@@ -84,24 +178,66 @@ struct WindowChipTitleLabel: View {
 enum WindowTitleTextMetrics {
     /// 条内标题的最大宽度（中档基线）。任务条缩放后一律走 `maximumWidth(for:)`，
     /// 别在调用点另写一份字面值——两处各走各的曾经让药丸和判定对不上。
-    static let maximumWidth = WindowLabelWidth.default.points
+    static let maximumWidth = WindowLabelWidth.automatic.points
 
     static func maximumWidth(for scale: CGFloat) -> CGFloat { maximumWidth * scale }
 
     static func font(scale: CGFloat) -> NSFont {
-        let size = max(10, 12 * scale)
-        let base = NSFont.systemFont(ofSize: size, weight: .medium)
-        guard let descriptor = base.fontDescriptor.withDesign(.rounded),
-              let rounded = NSFont(descriptor: descriptor, size: size) else {
-            return base
-        }
-        return rounded
+        cache.font(size: pointSize(for: scale))
     }
 
     static func intrinsicWidth(of title: String, scale: CGFloat) -> CGFloat {
-        (title as NSString).size(withAttributes: [.font: font(scale: scale)]).width
+        cache.width(of: title, size: pointSize(for: scale))
     }
 
+    private static func pointSize(for scale: CGFloat) -> CGFloat { max(10, 12 * scale) }
+
+    private static let cache = Cache()
+
+    private final class Cache: @unchecked Sendable {
+        private struct Key: Hashable {
+            let title: String
+            let size: CGFloat
+        }
+
+        private let lock = NSLock()
+        private var fonts: [CGFloat: NSFont] = [:]
+        private var widths: [Key: (title: String, width: CGFloat)] = [:]
+
+        func font(size: CGFloat) -> NSFont {
+            lock.lock()
+            defer { lock.unlock() }
+            return fontUnderLock(size: size)
+        }
+
+        func width(of title: String, size: CGFloat) -> CGFloat {
+            lock.lock()
+            defer { lock.unlock() }
+            let key = Key(title: title, size: size)
+            if let cached = widths[key], cached.title.utf8.elementsEqual(title.utf8) { return cached.width }
+            let width = (title as NSString).size(withAttributes: [.font: fontUnderLock(size: size)]).width
+            if widths.count >= 1024 { widths.removeAll(keepingCapacity: true) }
+            widths[key] = (title, width)
+            return width
+        }
+
+        private func fontUnderLock(size: CGFloat) -> NSFont {
+            if let font = fonts[size] { return font }
+            let font = Self.makeFont(size: size)
+            if fonts.count >= 128 { fonts.removeAll(keepingCapacity: true) }
+            fonts[size] = font
+            return font
+        }
+
+        private static func makeFont(size: CGFloat) -> NSFont {
+            let base = NSFont.systemFont(ofSize: size, weight: .medium)
+            guard let descriptor = base.fontDescriptor.withDesign(.rounded),
+                  let rounded = NSFont(descriptor: descriptor, size: size) else {
+                return base
+            }
+            return rounded
+        }
+    }
 }
 
 /// 标签变长变短那条路的曲线，只驱动条内的 `LabelBoxWidthDriver`；面板底板不跑自己的动画，而是在
@@ -274,8 +410,8 @@ enum ChipPillMetrics {
     /// 标签变长变短时这个宽度随任务条布局动画插值，文字本身按身份换、不在中间宽度上重排。
     /// 也因此渲染出来的药丸宽度与下面 `width(title:scale:)` 逐 pt 一致。
     static func labelWidth(title: String, scale: CGFloat, sizing: ChipLabelSizing = .default) -> CGFloat {
-        let limit = sizing.width.scaled(by: scale)
-        if sizing.isFixed { return ceil(limit) }
+        let limit = sizing.scaledTitleLimit(by: scale)
+        if sizing.isFixed { return limit }
         return ceil(min(
             WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale),
             limit
@@ -287,12 +423,15 @@ enum ChipPillMetrics {
     /// 定宽会把最后一个字吞成省略号）。
     static func labelTruncates(title: String, scale: CGFloat, sizing: ChipLabelSizing = .default) -> Bool {
         WindowTitleTextMetrics.intrinsicWidth(of: title, scale: scale)
-            > sizing.width.scaled(by: scale)
+            > sizing.scaledTitleLimit(by: scale)
     }
 
     /// 药丸宽度 = 左右内边距 + 图标槽 + 间距 + 标签盒宽度。
     static func width(title: String, scale: CGFloat, sizing: ChipLabelSizing = .default) -> CGFloat {
-        (2 * horizontalPadding + iconSlot + iconSpacing) * scale + labelWidth(title: title, scale: scale, sizing: sizing)
+        if sizing.isFixed {
+            return (FixedLabelLayout(sizing.width).card - 2 * titledCardInset) * scale
+        }
+        return (2 * horizontalPadding + iconSlot + iconSpacing) * scale + labelWidth(title: title, scale: scale, sizing: sizing)
     }
 
     /// 由稳定的卡片屏幕矩形推出药丸屏幕矩形（macOS 屏幕坐标 y 向上）。
@@ -822,10 +961,14 @@ struct WindowTitleTooltipView: View {
         // 白底上把气泡压到 174（原生 249），降不透明度也救不回来（要板色 384）。
         let plate = shape.fill(theme.tooltipPlate.color.opacity(theme.tooltipPlateOpacity))
         if #available(macOS 26.0, *), usesLiquidGlass, theme.tooltipGlassSurface == .regularGlassAlone {
-            // Dark: the native bubble is this material, measured (`DockThemeTokens.dark`).
+            let tint = DockThemeTokens.resolvedTooltipGlassTint(
+                theme: theme, usesLiquidGlass: usesLiquidGlass,
+                osMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+            )
+            let glass = tint.map { Glass.regular.tint($0.color) } ?? Glass.regular
             shape
                 .fill(Color.clear)
-                .glassEffect(.regular.interactive(false), in: shape)
+                .glassEffect(glass.interactive(false), in: shape)
                 .materialActiveAppearance(.active)
                 .environment(\.appearsActive, true)
         } else if #available(macOS 26.0, *), usesLiquidGlass {

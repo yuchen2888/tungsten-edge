@@ -89,6 +89,8 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     case chipPressDown = "DOCK_CHIP_PRESS_DOWN"
     /// 卡片标签对反复横跳的窗口标题的跟随抑制（WindowTitleSettle）
     case titleSettle = "DOCK_TITLE_SETTLE"
+    /// 任务条只在本条画的内容变了时重算（StripRefreshHub）；=0 每次运行态变化每条都重算
+    case stripRefreshScope = "DOCK_STRIP_REFRESH_SCOPE"
     /// 访达没窗口时点图标先发程序坞同款「重新打开」事件（FinderNewWindowOpener）；=0 只按偏好开文件夹
     case finderReopenEvent = "DOCK_FINDER_REOPEN_EVENT"
 
@@ -124,6 +126,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     case simulateNoDestroy = "DOCK_SIMULATE_NO_DESTROY"
 
     // MARK: 取值型（调用点自己解析）
+    case tombstoneTTLMS = "DOCK_TOMBSTONE_TTL_MS"
     /// 周期对账 AX 读超时毫秒（默认 100；0 = 旧同步路径）
     case reconcileAxTimeoutMs = "DOCK_RECONCILE_AX_TIMEOUT_MS"
     /// 启动 seed 探针 AX 超时毫秒（0 = 不限时）
@@ -189,14 +192,14 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .spaceIntent, .fullscreenIntent, .fullscreenSlsVerdict, .overlayWindowWatch, .spaceMembershipRepair,
              .overlaySpace, .scrollReverser, .windowLift, .windowLiftAnim, .windowLiftTiles,
              .menuHoverSuspend, .hoverMonitorLean, .stripHoverPoll, .resizeCursor, .barArrowCursor, .chipPressDown, .titleSettle,
-             .finderReopenEvent:
+             .stripRefreshScope, .finderReopenEvent:
             return .killSwitch
         case .displayTrace, .launchTrace, .chipProbe, .clickTrace,
              .hoverTrace, .edgehoverTrace, .stripWheelTrace, .chipAnimTrace, .labelProbe,
              .spaceIntentTrace, .scrollReverserTrace, .windowLiftTrace, .minimizeAppFallback,
              .simulateNoDestroy:
             return .trace
-        case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog,
+        case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog, .tombstoneTTLMS,
              .panelLevel, .panelMaterial, .panelSaturation, .panelThickness,
              .chipPillFill, .labelInactive, .shelfTile, .liquidGlassClearTint,
              .liquidGlassWhiteOverlay, .liquidGlassDimming, .liquidGlassBorder, .liquidGlassBorderEdge,
