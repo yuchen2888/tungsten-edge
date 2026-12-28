@@ -24,9 +24,13 @@ jobs:
     name: Build universal app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
+    # 2026-12-28：macos-15-intel 也开始排不上机器，加上 macos-26 一起排队，哪台先排上就用哪台出的包
+    # （包名带机器名，两台都是 x86_64+arm64 通用版）；排不上的那台不影响另一台出包。
+    continue-on-error: true
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-15-intel]
+        os: [macos-15-intel, macos-26]
     steps:
       - uses: actions/checkout@v4
 
